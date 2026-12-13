@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المجال نواتج التعلم (نسخة المتابعة) | المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --moe-deep: #003e31;
+  --moe-green: #006650;
+  --moe-teal: #0b7a6e;
+  --moe-gold: #c59b3c;
+  --moe-gold-light: #f4e2b8;
+  --moe-gold-soft: #fbf7ed;
+  --moe-surface: #f2f8f6;
+  --moe-tint: #e6f2ef;
+  --moe-line: #b9d5ce;
+  --text-dark: #0f2923;
+  --text-muted: #43635c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #e1ebe8;
+  color: var(--text-dark);
+  font-family: 'Tajawal', Tahoma, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+button, a, input {
+  font-family: inherit;
+}
+
+/* شريط الأدوات العلوي */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--moe-deep);
+  color: #fff;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  border-bottom: 2px solid var(--moe-gold);
+  box-shadow: 0 3px 12px rgba(0, 40, 32, 0.25);
+}
+
+.toolbar strong {
+  color: var(--moe-gold-light);
+  font-weight: 800;
+}
+
+.toolbar a, .toolbar button {
+  background: #fff;
+  color: var(--moe-deep);
+  text-decoration: none;
+  border: 0;
+  padding: 7px 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toolbar a:hover, .toolbar button:hover {
+  background: var(--moe-gold-light);
+}
+
+/* تنبيه الإشعارات */
+.toast-msg {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(90px);
+  background: var(--moe-deep);
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 12px;
+  border-right: 4px solid var(--moe-gold);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 40, 32, 0.3);
+  z-index: 100;
+  opacity: 0;
+  transition: all 0.28s ease;
+  pointer-events: none;
+}
+
+.toast-msg.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* هيكل الصفحة A4 */
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 6.5mm 7mm 6mm;
+  margin: 16px auto;
+  background: #fff;
+  box-shadow: 0 6px 26px rgba(0, 62, 49, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  scroll-margin-top: 62px;
+  position: relative;
+}
+
+/* ترويسة الصفحة الاستثنائية بزوايا مدورة وتوسيط الشعار وجدولة البيانات */
+.doc-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(125deg, #002b22 0%, #004d3d 48%, #076b5f 85%, #0b7a6e 100%);
+  border: 1.5px solid var(--moe-gold);
+  border-bottom: 4px solid var(--moe-gold);
+  padding: 8px 14px;
+  border-radius: 18px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 70px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 43, 34, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  position: relative;
+  overflow: hidden;
+}
+
+.doc-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% -15%, rgba(197, 155, 60, 0.34), transparent 58%),
+    radial-gradient(circle at 8% 110%, rgba(11, 122, 110, 0.45), transparent 50%);
+  pointer-events: none;
+}
+
+.doc-header > div {
+  position: relative;
+}
+
+.header-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: rgba(0, 32, 25, 0.45);
+  border: 1px solid rgba(197, 155, 60, 0.55);
+  border-radius: 11px;
+  overflow: hidden;
+  font-size: 11px;
+}
+
+.header-table td {
+  padding: 3.5px 9px;
+  line-height: 1.38;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.header-table tr + tr td {
+  border-top: 1px solid rgba(197, 155, 60, 0.28);
+}
+
+.header-table td.lbl {
+  width: 34%;
+  background: rgba(197, 155, 60, 0.18);
+  color: var(--moe-gold-light);
+  font-weight: 800;
+  border-left: 1px solid rgba(197, 155, 60, 0.28);
+  white-space: nowrap;
+}
+
+.header-table.right-info td {
+  text-align: center;
+  font-weight: 800;
+}
+
+.header-table.right-info tr:first-child td {
+  color: var(--moe-gold-light);
+  background: rgba(197, 155, 60, 0.16);
+  font-size: 11.5px;
+}
+
+.logo {
+  position: relative;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--moe-deep);
+  background: linear-gradient(180deg, #ffffff 0%, #fcf6e8 100%);
+  border: 2px solid var(--moe-gold);
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.25;
+  padding: 5px 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), 0 0 0 3px rgba(197, 155, 60, 0.18);
+}
+
+.logo svg {
+  width: 21px;
+  height: 21px;
+  color: var(--moe-green);
+  margin-bottom: 2px;
+}
+
+/* شريط العنوان مصغر الارتفاع وبدون مسافات قبل أو بعد */
+.title-banner {
+  margin: 0;
+  padding: 3.5px 14px;
+  background: linear-gradient(90deg, #f8f1df 0%, #fdfaf2 50%, #f8f1df 100%);
+  border: 1px solid #dfc58a;
+  border-right: 4px solid var(--moe-gold);
+  border-left: 4px solid var(--moe-gold);
+  color: var(--moe-deep);
+  border-radius: 10px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.title-banner h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* بطاقتا المجال والمعيار بتصميم فاخر ولافت للنظر */
+.context {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.context-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6.5px 13px;
+  border-radius: 14px;
+  background: linear-gradient(125deg, #003e31 0%, #006650 65%, #0b7a6e 100%);
+  border: 1.5px solid var(--moe-gold);
+  border-right: 6px solid var(--moe-gold);
+  box-shadow: 0 4px 12px rgba(0, 62, 49, 0.15);
+  overflow: hidden;
+}
+
+.context-card::after {
+  content: "";
+  position: absolute;
+  left: -18px;
+  bottom: -24px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(197, 155, 60, 0.24), transparent 70%);
+  pointer-events: none;
+}
+
+.context-card.standard-card {
+  background: linear-gradient(135deg, #fbf7ed 0%, #ffffff 55%, #eef7f4 100%);
+  border: 1.5px solid var(--moe-gold);
+  border-right: 6px solid var(--moe-gold);
+  box-shadow: 0 4px 12px rgba(197, 155, 60, 0.12);
+}
+
+.context-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(197, 155, 60, 0.18);
+  border: 1px solid rgba(197, 155, 60, 0.55);
+  color: var(--moe-gold-light);
+}
+
+.context-card.standard-card .context-icon {
+  background: linear-gradient(135deg, var(--moe-deep), var(--moe-green));
+  border-color: var(--moe-gold);
+  color: var(--moe-gold-light);
+}
+
+.context-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.context-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+.context-card small {
+  display: inline-block;
+  font-size: 10.5px;
+  color: var(--moe-gold-light);
+  font-weight: 800;
+}
+
+.context-card.standard-card small {
+  color: var(--moe-teal);
+}
+
+.context-card strong {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.context-card.standard-card strong {
+  color: var(--moe-deep);
+}
+
+/* حاوية المحتوى وتوزيع المساحة الرأسية */
+.record-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+/* الجدول الرئيسي المتكامل بزوايا مدورة */
+table.grid {
+  width: 100%;
+  flex: 1;
+  border-spacing: 0;
+  border: 1.5px solid var(--moe-green);
+  border-radius: 16px;
+  overflow: hidden;
+  table-layout: fixed;
+  margin: 0;
+  box-shadow: 0 3px 12px rgba(0, 62, 49, 0.06);
+}
+
+table.grid th, table.grid td {
+  text-align: right;
+  vertical-align: middle;
+  padding: 6px 10px;
+  line-height: 1.42;
+  overflow-wrap: break-word;
+  font-size: 13px;
+}
+
+table.grid > thead > tr > th {
+  background: linear-gradient(135deg, var(--moe-green), var(--moe-teal));
+  color: #fff;
+  font-weight: 800;
+  font-size: 13.8px;
+  padding: 7.5px 12px;
+  border-bottom: 2.5px solid var(--moe-gold);
+}
+
+table.grid > thead > tr > th:first-child {
+  font-size: 12.8px;
+  text-align: center;
+  background: var(--moe-deep);
+  color: var(--moe-gold-light);
+  border-left: 1px solid rgba(197, 155, 60, 0.35);
+}
+
+table.grid > tbody > tr > td {
+  border-top: 1px solid var(--moe-line);
+}
+
+table.grid > tbody > tr > td:first-child {
+  background: var(--moe-tint);
+  font-weight: 800;
+  color: var(--moe-deep);
+  text-align: center;
+  font-size: 12px;
+  border-left: 1px solid var(--moe-line);
+}
+
+/* شارة حالة المؤشر في ترويسة الجدول */
+.status-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--moe-gold-light);
+  border: 1px solid rgba(244, 226, 184, 0.45);
+  vertical-align: middle;
+}
+
+.status-badge.new-badge {
+  background: var(--moe-gold);
+  color: var(--moe-deep);
+  border-color: #fff;
+}
+
+/* مربع وصف المؤشر وملاحظة التحديث */
+td.desc-cell {
+  padding: 5px 11px !important;
+  background: linear-gradient(180deg, #f3f9f7 0%, #ffffff 100%);
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  color: var(--text-dark);
+}
+
+.update-note {
+  margin-top: 3.5px;
+  padding: 3px 9px;
+  background: var(--moe-gold-soft);
+  border-right: 3px solid var(--moe-gold);
+  border-radius: 7px;
+  font-size: 11px;
+  color: #6b4c0e;
+  font-weight: 700;
+}
+
+/* جدول المفردات والشواهد الداعمة والباركود على كامل العرض */
+td.evidence-wrapper {
+  padding: 4px !important;
+  background: #ffffff;
+}
+
+.evidence-grid {
+  width: 100%;
+  border: 1px solid var(--moe-line);
+  border-spacing: 0;
+  border-radius: 12px;
+  table-layout: fixed;
+  overflow: hidden;
+}
+
+.evidence-grid thead th {
+  padding: 4px 6px;
+  font-size: 11.5px;
+  text-align: center;
+  line-height: 1.25;
+  background: var(--moe-teal);
+  color: #fff;
+  font-weight: 800;
+}
+
+.evidence-grid thead th:first-child {
+  text-align: right;
+  padding-right: 12px;
+  background: var(--moe-green);
+}
+
+.evidence-grid thead th + th {
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.evidence-grid tbody td {
+  padding: 5px 8px;
+  vertical-align: middle;
+  font-size: 12px;
+  line-height: 1.35;
+  background: #fff;
+  color: var(--text-dark);
+  border-top: 1px solid #dbe9e5;
+}
+
+.evidence-grid tbody tr:nth-child(even) td {
+  background: #f9fcfb;
+}
+
+.evidence-grid tbody td + td {
+  border-right: 1px solid #dbe9e5;
+}
+
+/* تمييز رأس الفقرة (المفردة) بصندوق بارز وألوان خط دلالية */
+.item-header-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, #e7f4f0 0%, #f4faf8 75%, #ffffff 100%);
+  border: 1px solid #c3ddd6;
+  border-right: 4px solid var(--moe-green);
+  border-radius: 8px;
+}
+
+.item-title-text {
+  font-weight: 800;
+  color: var(--moe-deep);
+  font-size: 12.2px;
+  line-height: 1.38;
+}
+
+.ev-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--moe-deep);
+  color: var(--moe-gold-light);
+  border: 1px solid var(--moe-gold);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.rubric-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  margin: 0 0 4px;
+  padding: 2.5px 8px;
+  background: var(--moe-gold-soft);
+  border: 1px solid #e7d4a5;
+  border-radius: 6px;
+  font-size: 10.6px;
+  font-weight: 700;
+  color: #5c420c;
+}
+
+.rubric-bar span.r-lbl {
+  color: #8b6314;
+  font-weight: 900;
+}
+
+.rubric-bar span.lvl-high {
+  color: var(--moe-green);
+  font-weight: 800;
+}
+
+.sub-evidences {
+  margin: 0;
+  padding: 0 2px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5px 12px;
+}
+
+.sub-evidences.single-col {
+  grid-template-columns: 1fr;
+}
+
+.sub-evidences li {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 11.2px;
+  line-height: 1.36;
+  color: #1f3b35;
+  font-weight: 600;
+}
+
+.sub-dot {
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--moe-teal);
+}
+
+/* خلايا حالة التنفيذ — مربعات نظيفة بدون علامات مسبقة */
+td.status-cell {
+  text-align: center !important;
+  padding: 4px !important;
+}
+
+.status-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  position: relative;
+}
+
+.status-check input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.status-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--moe-line);
+  background: #fff;
+  display: block;
+  transition: all 0.15s ease;
+}
+
+.status-check:hover .status-box {
+  border-color: var(--moe-teal);
+}
+
+.status-check input:checked + .status-box.done {
+  background: var(--moe-green);
+  border-color: var(--moe-green);
+  box-shadow: inset 0 0 0 2.5px #fff;
+}
+
+.status-check input:checked + .status-box.not-done {
+  background: #b93848;
+  border-color: #b93848;
+  box-shadow: inset 0 0 0 2.5px #fff;
+}
+
+/* خلية الباركود — كبيرة وواضحة بدون نص مكرر */
+td.evidence-qr {
+  position: relative;
+  text-align: center !important;
+  padding: 4px !important;
+  background: var(--moe-surface) !important;
+}
+
+.qr-box {
+  position: relative;
+  display: flex;
+  width: 82px;
+  height: 82px;
+  margin: auto;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--moe-teal);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--moe-deep);
+  cursor: pointer;
+  padding: 5px;
+  transition: all 0.15s ease;
+}
+
+.qr-box:hover {
+  border-color: var(--moe-gold);
+  background: var(--moe-gold-soft);
+}
+
+.qr-box input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.qr-symbol {
+  width: 38px;
+  height: 38px;
+  color: var(--moe-teal);
+  opacity: 0.88;
+}
+
+.qr-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: #fff;
+}
+
+.qr-box.has-image {
+  border: 1px solid var(--moe-line);
+  padding: 0;
+  border-radius: 4px;
+}
+
+.qr-box.has-image .qr-symbol,
+[hidden] {
+  display: none !important;
+}
+
+.qr-clear {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: #a32638;
+  color: #fff;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  line-height: 17px;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 11px;
+}
+
+/* وضع التكثيف التلقائي للصفحات ذات الشواهد الكثيرة */
+.evidence-grid.dense-mode tbody td {
+  padding: 3.5px 6px;
+}
+
+.evidence-grid.dense-mode .qr-box {
+  width: 60px;
+  height: 60px;
+}
+
+.evidence-grid.dense-mode .qr-symbol {
+  width: 28px;
+  height: 28px;
+}
+
+/* صف المصدر المسؤول ملاصق أسفل الجدول مباشرة */
+tr.source-row td {
+  background: linear-gradient(to left, var(--moe-gold-soft), #ffffff 70%) !important;
+  border-top: 1.5px solid var(--moe-gold) !important;
+  padding: 5px 12px !important;
+  font-size: 12px !important;
+  font-weight: 800;
+  color: var(--moe-deep);
+}
+
+tr.source-row td:first-child {
+  background: var(--moe-deep) !important;
+  color: var(--moe-gold-light) !important;
+}
+
+.meta-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.source-ref {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  margin: 0 4px;
+  text-align: left;
+  font-weight: 700;
+}
+
+/* تخطيط صفحة الغلاف والفواصل بزوايا مدورة بالكامل */
+.cover-center, .divider-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.hero {
+  width: 95%;
+  background: linear-gradient(125deg, #002b22 0%, #004d3d 48%, #076b5f 85%, #0b7a6e 100%);
+  border: 1.5px solid var(--moe-gold);
+  border-bottom: 6px solid var(--moe-gold);
+  border-radius: 26px;
+  color: #fff;
+  padding: 32px 24px;
+  box-shadow: 0 10px 26px rgba(0, 43, 34, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% -10%, rgba(197, 155, 60, 0.35), transparent 60%);
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-size: 35px;
+  font-weight: 900;
+  margin: 6px 0;
+  position: relative;
+}
+
+.hero p {
+  margin: 5px 0;
+  font-size: 16.5px;
+  position: relative;
+}
+
+.kicker {
+  color: var(--moe-teal);
+  font-weight: 800;
+  font-size: 14.5px;
+}
+
+.hero .kicker {
+  color: var(--moe-gold-light);
+}
+
+.year {
+  font-weight: 800;
+  color: var(--moe-deep);
+  font-size: 16px;
+  background: linear-gradient(90deg, #f8f1df, #fdfaf2, #f8f1df);
+  padding: 6px 24px;
+  border-radius: 14px;
+  border: 1px solid #dfc58a;
+}
+
+.index {
+  width: 95%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  text-align: right;
+}
+
+.index a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  border: 1px solid var(--moe-line);
+  border-right: 5px solid var(--moe-green);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #e7f4f0 0%, #f5faf8 60%, #ffffff 100%);
+  padding: 14px 16px;
+  color: var(--moe-deep);
+  font-size: 16px;
+  font-weight: 800;
+  transition: all 0.15s ease;
+}
+
+.index small {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--moe-teal);
+}
+
+.divider-center .hero {
+  padding: 36px 20px;
+}
+
+.divider-center .hero h1 {
+  font-size: 32px;
+}
+
+.divider-count {
+  font-size: 14.5px;
+  color: var(--moe-deep);
+  font-weight: 800;
+  background: var(--moe-tint);
+  padding: 5px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--moe-line);
+}
+
+.divider-links {
+  display: flex;
+  flex-direction: column;
+  gap: 5.5px;
+  width: 95%;
+  text-align: right;
+}
+
+.divider-links a {
+  padding: 6.5px 13px;
+  border: 1px solid var(--moe-line);
+  border-right: 4.5px solid var(--moe-green);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #f2f8f6 0%, #ffffff 100%);
+  text-decoration: none;
+  font-size: 12.8px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--moe-deep);
+  transition: all 0.15s ease;
+}
+
+.divider-links span {
+  font-weight: 800;
+  color: var(--moe-teal);
+  white-space: nowrap;
+}
+
+.index a:hover, .divider-links a:hover {
+  background: #dff0eb;
+  border-right-color: var(--moe-gold);
+}
+
+/* تذييل الصفحة بزوايا مدورة بالكامل */
+.page-footer {
+  margin-top: 0;
+  background: linear-gradient(125deg, #002b22 0%, var(--moe-deep) 60%, var(--moe-green) 100%);
+  color: #fff;
+  border-top: 2.5px solid var(--moe-gold);
+  border-radius: 14px;
+  padding: 6px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.pg-num {
+  white-space: nowrap;
+  background: rgba(197, 155, 60, 0.22);
+  border: 1px solid rgba(197, 155, 60, 0.45);
+  color: var(--moe-gold-light);
+  padding: 2px 10px;
+  border-radius: 8px;
+}
+
+/* قواعد الطباعة A4 الدقيقة */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .toolbar, .toast-msg, .qr-clear {
+    display: none !important;
+  }
+
+  .page {
+    margin: 0;
+    box-shadow: none;
+    width: 210mm;
+    height: 296.8mm;
+    min-height: 296.8mm;
+    padding: 6mm 6.5mm 5.5mm;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .page:last-of-type {
+    break-after: auto;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}
+
+/* التجاوب مع الشاشات الصغيرة */
+@media screen and (max-width: 820px) {
+  .page {
+    width: calc(100% - 16px);
+    min-height: auto;
+    padding: 14px 10px;
+    margin: 10px auto;
+  }
+
+  .doc-header {
+    font-size: 10.5px;
+    grid-template-columns: 1fr auto 1.2fr;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .sub-evidences {
+    grid-template-columns: 1fr;
+  }
+
+  .index {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .hero, .divider-links {
+    width: 100%;
+  }
+
+  .hero h1, .divider-center .hero h1 {
+    font-size: 25px;
+  }
+
+  .evidence-grid col:nth-child(1) { width: 52% !important; }
+  .evidence-grid col:nth-child(2) { width: 12% !important; }
+  .evidence-grid col:nth-child(3) { width: 12% !important; }
+  .evidence-grid col:nth-child(4) { width: 24% !important; }
+
+  .qr-box {
+    width: 54px;
+    height: 54px;
+  }
+
+  .page-footer {
+    font-size: 10px;
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.howto{width:95%;font-size:13.5px;line-height:1.7;background:var(--moe-gold-soft);border:1px solid #e7d4a5;border-right:4px solid var(--moe-gold);border-radius:12px;padding:9px 14px;text-align:right;color:#5c420c;font-weight:600}
+.howto strong{color:var(--moe-deep);font-weight:900}
+td.evidence-wrapper{vertical-align:top !important;padding:8px !important}
+.blk{margin:0 0 8px}
+.blk:last-child{margin-bottom:0}
+.blk-head{display:grid;grid-template-columns:128px 1fr 128px;gap:10px;align-items:stretch;margin-bottom:6px}
+.blk-info{display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:0}
+.blk-info .item-header-box{margin:0;padding:6px 10px}
+.blk-info .item-title-text{font-size:15px;line-height:1.45}
+.blk-info .ev-num{min-width:28px;height:28px;font-size:14px}
+.blk-info .rubric-bar{margin:0;font-size:12.5px;padding:4px 10px}
+.fpath{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 8px;background:#fff;border:1.5px dashed var(--moe-teal);border-radius:9px;font-size:12.5px;line-height:1.4}
+.fp{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;background:var(--moe-tint);border:1px solid var(--moe-line);border-radius:7px;color:var(--moe-deep);font-weight:800;white-space:nowrap}
+.fp:last-child{background:var(--moe-gold-soft);border-color:#e7d4a5;color:#5c420c}
+.sep{color:var(--moe-gold);font-weight:900;font-size:14px}
+.fi{width:13px;height:13px;flex-shrink:0;color:var(--moe-teal)}
+.side-box{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:6px 6px 8px;background:var(--moe-surface);border:1.5px solid var(--moe-line);border-radius:13px;text-align:center}
+.side-title{font-size:12.5px;font-weight:900;color:var(--moe-deep);line-height:1.25}
+.bc-box .qr-box{flex:1;width:100%;height:auto;min-height:104px;margin:0}
+.pie{width:84px;height:84px;flex-shrink:0}
+.pie circle{fill:none;stroke-width:11}
+.p-bg{stroke:#dbe9e5}
+.p-done{stroke:var(--moe-green)}
+.p-not{stroke:#b93848}
+.p-pct{font-size:15px;font-weight:900;fill:var(--moe-deep);font-family:'Tajawal',Tahoma,Arial,sans-serif}
+.pie-legend{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:800;color:var(--text-dark);line-height:1.3;width:100%;padding:0 6px}
+.pie-legend div{display:flex;align-items:center;gap:5px}
+.pie-legend b{margin-right:auto;font-weight:900;color:var(--moe-deep)}
+.lg{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.lg.done{background:var(--moe-green)}
+.lg.not{background:#b93848}
+.lg.rest{background:#dbe9e5;border:1px solid #b9d5ce}
+.ev-table thead th{font-size:13px;padding:6px 5px;line-height:1.3}
+.ev-table thead th:first-child{text-align:center;padding-right:5px}
+.ev-table tbody td{padding:7px 9px;font-size:14px;line-height:1.5}
+.ev-letter,.ev-table td.ev-letter{text-align:center;padding:4px !important}
+.ev-table .ev-num{min-width:28px;height:28px;font-size:14px}
+.ev-text{font-weight:800;color:var(--moe-deep)}
+.ev-doc{color:#1f3b35;font-weight:600;font-size:13px !important}
+.fname{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:var(--moe-gold-soft);border:1.5px solid #e0c98f;border-radius:8px;color:#5c420c;font-weight:900;font-size:13px;line-height:1.35}
+.ev-folder .fi{color:var(--moe-gold)}
+.ev-table .status-box{width:26px;height:26px;border-width:2px;border-radius:7px}
+.ev-table .status-check{width:30px;height:30px}
+.ev-table tbody tr:nth-child(even) td{background:#f4faf8}
+.tight .ev-table tbody td{padding:4px 8px;font-size:13px;line-height:1.4}
+.tight .ev-doc{font-size:12px !important}
+.tight .fname{font-size:12px;padding:2px 8px}
+.tight .blk-info .item-title-text{font-size:14px}
+.std-tools{display:flex;justify-content:center;gap:24px;width:95%}
+.std-tools .side-box{width:170px;padding:10px}
+.std-tools .side-title{font-size:14px}
+.std-tools .pie{width:110px;height:110px}
+.std-tools .p-pct{font-size:14px}
+.std-tools .pie-legend{font-size:13px}
+.std-tools .bc-box .qr-box{min-height:140px}
+.divider-center{gap:11px}
+.divider-links a{padding:6px 12px;font-size:13.5px}
+@media screen and (max-width:820px){
+  .blk-head{grid-template-columns:1fr 1fr}
+  .blk-info{grid-column:1 / -1;order:-1}
+  .ev-table col:nth-child(1){width:8% !important}
+  .ev-table col:nth-child(2){width:26% !important}
+  .ev-table col:nth-child(3){width:20% !important}
+  .ev-table col:nth-child(4){width:26% !important}
+  .ev-table col:nth-child(5),.ev-table col:nth-child(6){width:10% !important}
+  .std-tools{gap:10px}
+}
+
+/* ===== إصلاح تجاوز المحتوى لحدود صفحة A4 ===== */
+.page.xtight .ev-table tbody td{padding:3px 7px;font-size:12.5px;line-height:1.35}
+.page.xtight .ev-doc{font-size:11.5px !important}
+.page.xtight .fname{font-size:11.5px;padding:1px 7px}
+.page.xtight .blk-info .item-title-text{font-size:13.5px}
+.page.xtight .ev-table .status-box{width:22px;height:22px}
+.page.xtight .ev-table .status-check{width:26px;height:26px}
+.page.xtight .ev-table thead th{font-size:12px;padding:4px 4px}
+.page.xtight .blk-info .rubric-bar{font-size:11.5px;padding:3px 8px}
+.page.xtight .fpath{font-size:11.5px;padding:3px 6px}
+.page.xtight .pie{width:70px;height:70px}
+.page.xtight .bc-box .qr-box{min-height:88px}
+.page.xtight .context{margin-bottom:6px}
+.page.xtight .desc-cell{font-size:12.5px;line-height:1.45;padding:5px 8px}
+.page.cover.fit .cover-center{gap:7px;padding:2px 0}
+.page.cover.fit .hero{padding:16px 20px}
+.page.cover.fit .hero h1{font-size:30px;margin:2px 0}
+.page.cover.fit .hero p{margin:3px 0;font-size:15px}
+.page.cover.fit .std-tools .side-box{padding:6px 10px}
+.page.cover.fit .std-tools .pie{width:76px;height:76px}
+.page.cover.fit .std-tools .bc-box .qr-box{min-height:70px}
+.page.cover.fit .std-tools{gap:16px}
+.page.cover.fit .index{gap:7px}
+.page.cover.fit .index a{padding:7px 14px;gap:2px}
+.page.cover.fit .howto{padding:6px 12px;font-size:12.5px;line-height:1.55}
+.page.cover.fit .howto p{margin:2px 0}
+.page.xtight .grid td,.page.xtight .grid th{padding-top:4px;padding-bottom:4px}
+</style>
+
+<style id="drive-qr-link-style">
+a.qr-box.qr-drive-code{border-style:solid;text-decoration:none;color:inherit;cursor:pointer}a.qr-box.qr-drive-code:focus-visible{outline:3px solid #087e8b;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<nav class="toolbar"><strong>المجال  الثالث: نواتج التعلم (نسخة المتابعة)</strong><a href="#cover">الفهرس</a><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button id="saveEvidence" type="button">حفظ نسخة بالشواهد</button></nav>
+<div id="toastMsg" class="toast-msg" role="status" aria-live="polite"></div>
+<section class="page cover" id="cover">
+<header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="cover-center"><div class="kicker">الدليل الإرشادي لأخصائي التقويم المدرسي</div><div class="hero"><p class="kicker">المجال الثالث</p><h1>نواتج التعلم</h1><p>معياران | 13 مؤشرًا</p></div><div class="year">العام الدراسي ١٤٤٨هـ</div><div class="std-tools"><div class="side-box bc-box big"><button type="button" class="qr-clear" hidden="">×</button></div><div class="side-box pie-box big" data-pie="domain"><div class="side-title">نسبة إنجاز المجال</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة إنجاز المجال"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div></div><div class="kicker">فهرس المعايير — اضغط للانتقال</div><nav class="index"><a href="#standard-1">١. التحصيل التعليمي<small>6 مؤشرات</small></a><a href="#standard-2">٢. التطور الشخصي والصحي والاجتماعي<small>7 مؤشرات</small></a></nav><div class="howto"><strong>طريقة الاستخدام:</strong> يُنشأ في الدرايف مجلد المجال ثم مجلدات المعايير ثم المؤشرات ثم المفردات ثم الشواهد بالأسماء المختصرة الموضحة في كل صفحة. يرفع المسؤول المستند المطلوب داخل مجلد كل شاهد، ويؤشر المتابع على «تم التنفيذ» أو «لم ينفذ» أمام كل شاهد داعم، فتتحدث الرسوم الدائرية تلقائيًا لكل مفردة ولكل معيار وللمجال.</div><div class="howto"><p>المصطلحات والتنبيهات</p><p>ذوو الإعاقة: متعلمون لديهم عائق ذهني أو عاطفي أو جسدي أو صعوبات تؤثر في قدرتهم على التعلم والتأخر الدراسي.</p><p>الموهوبون: متعلمون لديهم قدرات عالية على الأداء، وتشمل القدرات المعرفية والابتكار وحل المشكلات بطرق إبداعية، ويشمل ذلك المتفوقين وسريعي التعلم.</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ١ / ١١</span></footer></section>
+<section class="page divider" id="standard-1" data-std="1"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="divider-center"><div class="kicker">المجال نواتج التعلم</div><div class="hero"><p class="kicker">المعيار ١ من ٢</p><h1>التحصيل التعليمي</h1></div><div class="divider-count">6 مؤشرات</div><div class="std-tools"><div class="side-box bc-box big" data-std-barcode="1"><button type="button" class="qr-clear" hidden="">×</button></div><div class="side-box pie-box big" data-pie="std" data-std="1"><div class="side-title">نسبة إنجاز المعيار</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة إنجاز المعيار"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div></div><nav class="divider-links"><a href="#indicator-1-1"><span>المؤشر (3-1-1-1) إلى (3-1-1-6)</span> — يحقق المتعلمون نتائج مرتفعة / تقدمًا في القراءة والرياضيات والعلوم وفقًا للاختبارات الوطنية، قياسًا على أداء المدرسة السابق.</a></nav></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٢ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-1-1" data-std="1"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التحصيل التعليمي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-1-1-1) إلى (3-1-1-6)</th><th>يحقق المتعلمون نتائج مرتفعة / تقدمًا في القراءة والرياضيات والعلوم وفقًا للاختبارات الوطنية، قياسًا على أداء المدرسة السابق. <span class="status-badge new-badge">مستحدث</span></th></tr></thead><tbody><tr><td>ملاحظة التحديث</td><td class="desc-cell">ستة مؤشرات تقاس من نتائج الاختبارات الوطنية مباشرة ولا تعتمد على تحليل الوثائق. ووفق الدليل تُطبق «نافس» للصفوف (3 و 6 ابتدائي و 3 متوسط)، وتعتمد اختبارات القدرات والتحصيلي للمرحلة الثانوية. للاستعداد:</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="item-title-text">الشواهد المقترحة (الاسترشادية) للاستعداد</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.1-التحصيل التعليمي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>1-6-النتائج الوطنية</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المؤشر</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه (مقترح)</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="1"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">تقارير نتائج المدرسة في (القدرات والتحصيلي للثانوي) أو (نافس)، للعام الحالي والسابق.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-نتائج الاختبارات الوطنية</span></td><td class="ev-doc">تقارير نتائج المدرسة (نافس أو القدرات والتحصيلي) للعام الحالي والسابق</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="1"><td class="ev-letter"><span class="ev-num">ب</span></td><td class="ev-text">خطط وبرامج رفع التحصيل وشواهد تنفيذها ومتابعتها.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ب-خطط رفع التحصيل</span></td><td class="ev-doc">خطط وبرامج رفع التحصيل + شواهد تنفيذها ومتابعتها</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="1"><td class="ev-letter"><span class="ev-num">ج</span></td><td class="ev-text">تحليل الفجوة ومقارنة الأداء بالعام السابق.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ج-تحليل الفجوة</span></td><td class="ev-doc">تقرير تحليل الفجوة ومقارنة الأداء بالعام السابق</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٢ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٣ / ١١</span></footer></section>
+<section class="page divider" id="standard-2" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="divider-center"><div class="kicker">المجال نواتج التعلم</div><div class="hero"><p class="kicker">المعيار ٢ من ٢</p><h1>التطور الشخصي والصحي والاجتماعي</h1></div><div class="divider-count">7 مؤشرات</div><div class="std-tools"><div class="side-box bc-box big" data-std-barcode="2"><button type="button" class="qr-clear" hidden="">×</button></div><div class="side-box pie-box big" data-pie="std" data-std="2"><div class="side-title">نسبة إنجاز المعيار</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة إنجاز المعيار"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div></div><nav class="divider-links"><a href="#indicator-2-1"><span>المؤشر (3-2-1-1)</span> — يظهر المتعلمون الاعتزاز بالقيم والهوية الوطنية.</a><a href="#indicator-2-2"><span>المؤشر (3-2-1-2)</span> — يظهر المتعلمون اتجاهات إيجابية نحو ذواتهم والآخرين.</a><a href="#indicator-2-3"><span>المؤشر (3-2-1-3)</span> — يظهر المتعلمون التزاما بالممارسات الصحية السليمة.</a><a href="#indicator-2-4"><span>المؤشر (3-2-1-4)</span> — يشارك المتعلمون في الأنشطة المجتمعية والأعمال التطوعية.</a><a href="#indicator-2-5"><span>المؤشر (3-2-1-5)</span> — يلتزم المتعلمون بقواعد السلوك والانضباط المدرسي.</a><a href="#indicator-2-6"><span>المؤشر (3-2-1-6)</span> — يظهر المتعلمون الاستقلالية، والقدرة على التعلم الذاتي.</a><a href="#indicator-2-7"><span>المؤشر (3-2-1-7)</span> — يظهر المتعلمون اعتزازا بثقافتهم واحترامًا للتنوع الثقافي في المجتمع.</a></nav></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٤ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-2-1" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التطور الشخصي والصحي والاجتماعي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-2-1-1)</th><th>يظهر المتعلمون الاعتزاز بالقيم والهوية الوطنية. <span class="status-badge new-badge">مستحدث</span></th></tr></thead><tbody><tr><td>ملاحظة التحديث</td><td class="desc-cell">مؤشر مستحدث في مجال نواتج التعلم. شواهد مقترحة:</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="item-title-text">الشواهد المقترحة (الاسترشادية) للاستعداد</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>1-القيم والهوية الوطنية</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المؤشر</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه (مقترح)</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">مشاركات المتعلمين في المناسبات الوطنية والدينية (اليوم الوطني، يوم التأسيس، يوم العلم).</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-المناسبات الوطنية</span></td><td class="ev-doc">تقارير وصور مشاركات الطلاب (اليوم الوطني، يوم التأسيس، يوم العلم) + كشف المشاركين</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ب</span></td><td class="ev-text">نتائج استبانة المتعلم ذات العلاقة.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ب-استبانة الطلاب</span></td><td class="ev-doc">نموذج استبانة الطلاب ذات العلاقة + تقرير نتائجها</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ج</span></td><td class="ev-text">منتجات طلابية (بحوث، عروض، إذاعة) عن القيم والهوية.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ج-منتجات القيم والهوية</span></td><td class="ev-doc">نماذج منتجات الطلاب (بحوث، عروض، إذاعة) عن القيم والهوية</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٢ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٥ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-2-2" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التطور الشخصي والصحي والاجتماعي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-2-1-2)</th><th>يظهر المتعلمون اتجاهات إيجابية نحو ذواتهم والآخرين. <span class="status-badge new-badge">مستحدث</span></th></tr></thead><tbody><tr><td>ملاحظة التحديث</td><td class="desc-cell">مؤشر مستحدث. شواهد مقترحة:</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="item-title-text">الشواهد المقترحة (الاسترشادية) للاستعداد</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>2-الاتجاهات الإيجابية</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المؤشر</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه (مقترح)</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">برامج تعزيز الثقة بالنفس والتقدير الذاتي.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-برامج الثقة بالنفس</span></td><td class="ev-doc">خطة وتقارير برامج تعزيز الثقة بالنفس والتقدير الذاتي</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ب</span></td><td class="ev-text">نتائج استبانات المتعلم والأسرة.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ب-استبانات الطلاب والأسر</span></td><td class="ev-doc">نماذج استبانات الطلاب والأسر + تقرير النتائج</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ج</span></td><td class="ev-text">مبادرات طلابية للتعاون واحترام الآخرين (مجلس الطلاب، الأقران المساندون).</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ج-مبادرات التعاون والاحترام</span></td><td class="ev-doc">مبادرات الطلاب (مجلس الطلاب، الأقران المساندون) + تقارير وصور</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٣ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٦ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-2-3" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التطور الشخصي والصحي والاجتماعي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-2-1-3)</th><th>يظهر المتعلمون التزاما بالممارسات الصحية السليمة. <span class="status-badge new-badge">مستحدث</span></th></tr></thead><tbody><tr><td>ملاحظة التحديث</td><td class="desc-cell">مؤشر مستحدث. شواهد مقترحة:</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="item-title-text">الشواهد المقترحة (الاسترشادية) للاستعداد</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-الممارسات الصحية</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المؤشر</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه (مقترح)</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">برامج التوعية الصحية والتغذية السليمة والنشاط البدني.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-برامج التوعية الصحية</span></td><td class="ev-doc">خطة وتقارير برامج التوعية الصحية والتغذية والنشاط البدني + صور</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ب</span></td><td class="ev-text">تقارير الوحدة / الموجه الصحي ومشاركات المتعلمين.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ب-تقارير الوحدة الصحية</span></td><td class="ev-doc">تقارير الوحدة أو الموجه الصحي + كشف مشاركات الطلاب</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ج</span></td><td class="ev-text">متابعة المقصف المدرسي وفق الاشتراطات الصحية.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ج-متابعة المقصف</span></td><td class="ev-doc">سجل متابعة المقصف وفق الاشتراطات الصحية + تقارير الزيارات</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٣ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٧ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-2-4" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التطور الشخصي والصحي والاجتماعي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-2-1-4)</th><th>يشارك المتعلمون في الأنشطة المجتمعية والأعمال التطوعية. <span class="status-badge">بدون تغيير</span></th></tr></thead><tbody><tr><td>وصف المؤشر</td><td class="desc-cell">يتوقع من المدرسة تصميم برامج وأنشطة نوعية تحفز المتعلمين على المشاركة في الأعمال التطوعية لخدمة المجتمع، ودعم مشاركتهم فيها بإيجابية، وتوظيف ما تعلموه في إيجاد حلول مبتكرة تعزز الشعور بالمسؤولية.</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="ev-num">٤٧</span><span class="item-title-text">يشارك المتعلمون في أعمال تطوعية تخدم المجتمع.</span></div><div class="rubric-bar"><span class="r-lbl">سلّم التقدير:</span> <span class="lvl-high">٤: (5) فأكثر</span> | <span>٣: (4) شواهد</span> | <span>٢: (3) شواهد</span> | <span>١: (1-2) شواهد</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>4-الأعمال التطوعية</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>47-العمل التطوعي</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المفردة</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">تنفذ المدرسة برامج وأنشطة توضح أهمية المشاركة في أعمال التطوع وتأثيرها الإيجابي على المجتمع.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-أهمية التطوع</span></td><td class="ev-doc">برامج وأنشطة توضح أهمية التطوع وأثره + صور وتقارير</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ب</span></td><td class="ev-text">تقدم المدرسة معلومات وإرشادات حول كيفية مشاركة المتعلمين في الأعمال التطوعية، وتنظيم الوقت.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ب-إرشادات المشاركة</span></td><td class="ev-doc">مواد وإرشادات مشاركة الطلاب في التطوع وتنظيم الوقت</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ج</span></td><td class="ev-text">تقدم المدرسة فرصا تطوعية مناسبة للمتعلمين.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ج-فرص التطوع</span></td><td class="ev-doc">كشف الفرص التطوعية المتاحة للطلاب + إعلانات التسجيل</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">د</span></td><td class="ev-text">يشارك 90% فأكثر من المتعلمين في الأعمال المجتمعية والتطوعية داخل المدرسة وخارجها.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>د-مشاركة 90٪</span></td><td class="ev-doc">كشف الطلاب المشاركين ونسبتهم (90٪ فأكثر) + تقارير الأعمال التطوعية</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">هـ</span></td><td class="ev-text">تشجع المدرسة المتعلمين المشاركين في الأعمال التطوعية، وتكرمهم.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>هـ-تكريم المتطوعين</span></td><td class="ev-doc">كشف المكرمين وصور شهادات وحفل التكريم</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٣ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٨ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-2-5" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التطور الشخصي والصحي والاجتماعي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-2-1-5)</th><th>يلتزم المتعلمون بقواعد السلوك والانضباط المدرسي. <span class="status-badge">بدون تغيير</span></th></tr></thead><tbody><tr><td>وصف المؤشر</td><td class="desc-cell">يتوقع من المدرسة متابعة التزام المتعلمين بقواعد السلوك والانضباط المدرسي من خلال تطوير برامج وأنشطة متنوعة، وإعداد الأدلة والمنشورات التي تسهم في التوجيه النوعي؛ لاكتساب الانضباط الذاتي وتجسيد قواعد السلوك المسؤول لديهم.</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="ev-num">٤٨</span><span class="item-title-text">نسبة المتعلمين الملتزمين بقواعد السلوك.</span></div><div class="rubric-bar"><span class="r-lbl">سلّم التقدير:</span> <span class="lvl-high">٤: 90٪ فأكثر</span> | <span>٣: 75٪ – أقل من 90٪</span> | <span>٢: 50٪ – أقل من 75٪</span> | <span>١: أقل من 50٪</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>5-السلوك والانضباط</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>48-الالتزام بالسلوك</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المفردة</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">نسبة المتعلمين الملتزمين بقواعد السلوك</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-نسبة الالتزام بالسلوك</span></td><td class="ev-doc">تقرير إحصائي بنسبة الطلاب الملتزمين بقواعد السلوك من نظام نور</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="ev-num">٤٩</span><span class="item-title-text">نسبة المتعلمين المنتظمين في الحضور.</span></div><div class="rubric-bar"><span class="r-lbl">سلّم التقدير:</span> <span class="lvl-high">٤: 90٪ فأكثر</span> | <span>٣: 75٪ – أقل من 90٪</span> | <span>٢: 50٪ – أقل من 75٪</span> | <span>١: أقل من 50٪</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>5-السلوك والانضباط</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>49-الانتظام في الحضور</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المفردة</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">نسبة المتعلمين المنتظمين في الحضور</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-نسبة الانتظام بالحضور</span></td><td class="ev-doc">تقرير إحصائي بنسبة الطلاب المنتظمين في الحضور من نظام نور</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٤ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ٩ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-2-6" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التطور الشخصي والصحي والاجتماعي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-2-1-6)</th><th>يظهر المتعلمون الاستقلالية، والقدرة على التعلم الذاتي. <span class="status-badge new-badge">مستحدث</span></th></tr></thead><tbody><tr><td>ملاحظة التحديث</td><td class="desc-cell">مؤشر مستحدث. شواهد مقترحة:</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="item-title-text">الشواهد المقترحة (الاسترشادية) للاستعداد</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>6-التعلم الذاتي</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المؤشر</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه (مقترح)</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">مهام ومشروعات تعلم ذاتي وبحوث فردية.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-مهام التعلم الذاتي</span></td><td class="ev-doc">نماذج مهام ومشروعات تعلم ذاتي وبحوث فردية</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ب</span></td><td class="ev-text">ملفات إنجاز المتعلمين.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ب-ملفات الإنجاز</span></td><td class="ev-doc">نماذج ملفات إنجاز الطلاب</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ج</span></td><td class="ev-text">استخدام المتعلمين لمصادر التعلم والمنصات بشكل مستقل (تقارير الاستخدام).</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ج-استخدام المصادر والمنصات</span></td><td class="ev-doc">تقارير استخدام الطلاب لمصادر التعلم والمنصات (منصة مدرستي)</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٤ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ١٠ / ١١</span></footer></section>
+<section class="page indicator" id="indicator-2-7" data-std="2"><header class="doc-header"><div><table class="header-table right-info"><tbody><tr><td>المملكة العربية السعودية</td></tr><tr><td>وزارة التعليم</td></tr></tbody></table></div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7l9 5 9-5-9-5z"></path><path d="M3 12l9 5 9-5"></path><path d="M3 17l9 5 9-5"></path></svg><div>التقويم<br>المدرسي</div></div><div><table class="header-table"><tbody><tr><td class="lbl">المنطقة / الإدارة</td><td>المدينة المنورة</td></tr><tr><td class="lbl">المدرسة</td><td>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم</td></tr></tbody></table></div></header><div class="title-banner"><h2>الدليل الإرشادي لأخصائي التقويم المدرسي</h2></div><div class="context"><div class="context-card domain-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div><div class="context-info"><small>المجال</small><strong>٣. نواتج التعلم</strong></div></div><div class="context-card standard-card"><div class="context-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div><div class="context-info"><small>المعيار</small><strong>التطور الشخصي والصحي والاجتماعي</strong></div></div></div><div class="record-body"><table class="grid"><colgroup><col style="width:17%"><col style="width:83%"></colgroup><thead><tr><th>المؤشر<br>(3-2-1-7)</th><th>يظهر المتعلمون اعتزازا بثقافتهم واحترامًا للتنوع الثقافي في المجتمع. <span class="status-badge new-badge">مستحدث</span></th></tr></thead><tbody><tr><td>ملاحظة التحديث</td><td class="desc-cell">مؤشر مستحدث. شواهد مقترحة:</td></tr><tr><td colspan="2" class="evidence-wrapper"><div class="blk"><div class="blk-head"><div class="side-box pie-box" data-pie="block"><div class="side-title">نسبة الإنجاز</div><svg class="pie" viewBox="0 0 72 72" role="img" aria-label="نسبة الإنجاز"><circle class="p-bg" cx="36" cy="36" r="26"></circle><circle class="p-not" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><circle class="p-done" cx="36" cy="36" r="26" transform="rotate(-90 36 36)"></circle><text class="p-pct" x="36" y="41" text-anchor="middle">٠٪</text></svg><div class="pie-legend"><div><i class="lg done"></i>منفذ <b class="n-done">٠</b></div><div><i class="lg not"></i>لم ينفذ <b class="n-not">٠</b></div><div><i class="lg rest"></i>متبقٍ <b class="n-rest">٠</b></div></div></div><div class="blk-info"><div class="item-header-box"><span class="item-title-text">الشواهد المقترحة (الاسترشادية) للاستعداد</span></div><div class="fpath"><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3-نواتج التعلم</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>3.2-التطور الشخصي والصحي</span><span class="sep">‹</span><span class="fp"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>7-الثقافة والتنوع</span></div></div><div class="side-box bc-box"><div class="side-title">باركود المؤشر</div><button type="button" class="qr-clear" hidden="">×</button></div></div><table class="evidence-grid ev-table"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:19%"><col style="width:30%"><col style="width:9.5%"><col style="width:9.5%"></colgroup><thead><tr><th>م</th><th>الشاهد الداعم (حسب الدليل)</th><th>اسم مجلد الشاهد</th><th>المستند / السجل المطلوب رفعه (مقترح)</th><th>تم التنفيذ</th><th>لم ينفذ</th></tr></thead><tbody><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">أ</span></td><td class="ev-text">أنشطة التعريف بالتراث والثقافة الوطنية.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>أ-التعريف بالتراث</span></td><td class="ev-doc">خطة وتقارير أنشطة التعريف بالتراث والثقافة الوطنية + صور</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ب</span></td><td class="ev-text">مشاركات طلابية موثقة في الفعاليات الثقافية.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ب-الفعاليات الثقافية</span></td><td class="ev-doc">توثيق مشاركات الطلاب في الفعاليات الثقافية (صور، شهادات، كشف)</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr><tr class="ev-row" data-std="2"><td class="ev-letter"><span class="ev-num">ج</span></td><td class="ev-text">برامج الحوار والتسامح وقبول الآخر.</td><td class="ev-folder"><span class="fname"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.6.8L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>ج-الحوار والتسامح</span></td><td class="ev-doc">برامج الحوار والتسامح وقبول الآخر + تقارير وصور</td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-done"><span class="status-box done"></span></label></td><td class="status-cell"><label class="status-check"><input type="checkbox" class="cb-not"><span class="status-box not-done"></span></label></td></tr></tbody></table></div></td></tr></tbody></table><div class="meta-bottom"><p class="source-ref">المرجع: الصفحة ٢٤ من ملف «تحليل الوثائق والشواهد المطلوبة لفريق التقويم المدرسي الخارجي».</p></div></div><footer class="page-footer"><span>المحمدية وخلف بن هشام لتحفيظ القرآن الكريم — مجال نواتج التعلم</span><span>مدير المدرسة: علي بن أحمد الحارثي</span><span class="pg-num">صفحة ١١ / ١١</span></footer></section>
+<script>
+(() => {
+  const maxBytes = 12 * 1024 * 1024;
+  const toastEl = document.getElementById('toastMsg');
+  let toastTimer = null;
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const toAr = (n) => String(n).replace(/\d/g, (d) => AR[d]);
+  const C = 2 * Math.PI * 26;
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+  }
+
+  function count(rows) {
+    let done = 0, not = 0;
+    rows.forEach((r) => {
+      if (r.querySelector('.cb-done').checked) done++;
+      else if (r.querySelector('.cb-not').checked) not++;
+    });
+    return { done, not, total: rows.length };
+  }
+
+  function renderPie(box, c) {
+    const dl = c.total ? C * c.done / c.total : 0;
+    const nl = c.total ? C * c.not / c.total : 0;
+    const d = box.querySelector('.p-done'), n = box.querySelector('.p-not');
+    d.setAttribute('stroke-dasharray', dl + ' ' + (C - dl));
+    d.setAttribute('stroke-dashoffset', 0);
+    n.setAttribute('stroke-dasharray', nl + ' ' + (C - nl));
+    n.setAttribute('stroke-dashoffset', -dl);
+    box.querySelector('.p-pct').textContent = toAr(c.total ? Math.round(c.done * 100 / c.total) : 0) + '٪';
+    box.querySelector('.n-done').textContent = toAr(c.done) + ' من ' + toAr(c.total);
+    box.querySelector('.n-not').textContent = toAr(c.not);
+    box.querySelector('.n-rest').textContent = toAr(c.total - c.done - c.not);
+    box.setAttribute('title', 'منفذ ' + c.done + ' من ' + c.total);
+  }
+
+  function updatePies() {
+    document.querySelectorAll('.pie-box').forEach((box) => {
+      let rows;
+      if (box.dataset.pie === 'domain') {
+        rows = document.querySelectorAll('.ev-row');
+      } else if (box.dataset.pie === 'std') {
+        rows = document.querySelectorAll('.ev-row[data-std="' + box.dataset.std + '"]');
+      } else {
+        rows = box.closest('.blk').querySelectorAll('.ev-row');
+      }
+      renderPie(box, count(Array.from(rows)));
+    });
+  }
+
+  document.addEventListener('change', (e) => {
+    const cb = e.target;
+
+    if (cb.matches('.status-check input[type="checkbox"]')) {
+      const row = cb.closest('tr');
+      if (cb.checked) {
+        cb.setAttribute('checked', 'checked');
+        row.querySelectorAll('.status-check input[type="checkbox"]').forEach((other) => {
+          if (other !== cb) { other.checked = false; other.removeAttribute('checked'); }
+        });
+      } else {
+        cb.removeAttribute('checked');
+      }
+      updatePies();
+      return;
+    }
+
+    if (!cb.matches('.qr-box input[type="file"]')) return;
+    const file = cb.files[0];
+    if (!file) return;
+    cb.value = '';
+
+    if (!file.type.startsWith('image/') || file.size > maxBytes) {
+      showToast('اختر صورة باركود صالحة لا تتجاوز ١٢ ميغابايت.');
+      return;
+    }
+
+    const box = cb.closest('.qr-box');
+    const img = box.querySelector('.qr-image');
+    const clear = box.parentElement.querySelector('.qr-clear');
+    const reader = new FileReader();
+
+    reader.onerror = () => showToast('تعذر قراءة الصورة. حاول مرة أخرى.');
+    reader.onload = () => {
+      const probe = new Image();
+      probe.onerror = () => showToast('تعذر فتح الصورة. اختر ملف صورة سليماً.');
+      probe.onload = () => {
+        img.src = reader.result;
+        img.hidden = false;
+        box.classList.add('has-image');
+        clear.hidden = false;
+        showToast('تم إدراج الباركود بنجاح.');
+      };
+      probe.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.qr-clear');
+    if (!btn) return;
+    const box = btn.parentElement.querySelector('.qr-box');
+    const img = box.querySelector('.qr-image');
+    img.removeAttribute('src');
+    img.hidden = true;
+    box.classList.remove('has-image');
+    btn.hidden = true;
+    showToast('تم حذف الباركود.');
+  });
+
+  document.getElementById('saveEvidence').addEventListener('click', () => {
+    const copy = document.documentElement.cloneNode(true);
+    const toastCopy = copy.querySelector('#toastMsg');
+    if (toastCopy) { toastCopy.classList.remove('show'); toastCopy.textContent = ''; }
+    const blob = new Blob(['<!DOCTYPE html>\n', copy.outerHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'المجال_الثالث_نواتج_التعلم_نسخة_المتابعة_بالشواهد.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    showToast('تم حفظ النسخة الكاملة بالشواهد وحالة التنفيذ.');
+  });
+
+  // عند الفتح: اضبط حالة المربعات من الوسوم المحفوظة ثم ارسم الرسوم
+  document.querySelectorAll('.status-check input[type="checkbox"]').forEach((cb) => {
+    cb.checked = cb.hasAttribute('checked');
+  });
+  updatePies();
+})();
+</script>
+</body>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               </html>
