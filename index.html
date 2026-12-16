@@ -1993,6 +1993,7 @@ const DOMAIN_DETAIL_ROWS = {
   "3-2-1-4": [5, 0], "3-2-1-5": [2, 0], "3-2-1-6": [3, 0], "3-2-1-7": [3, 0],
   "4-1-1-1": [4, 0], "4-2-1-2": [4, 4], "4-2-1-3": [4, 0]
 };
+const DOMAIN_DETAIL_PROGRESS = { "01": [90, 40], "02": [33, 29], "03": [25, 9], "04": [12, 4] };
 function statusOf(sid) {
   const r = recordsFor(sid);
   if (!r.length && DRIVE_VERIFIED_CODES.has(bySlot[sid]?.code)) return 'verified';
@@ -2000,6 +2001,16 @@ function statusOf(sid) {
 }
 function score(indicators) {
   const applicableIndicators = indicators.filter(applicable);
+  const domainIds = new Set(applicableIndicators.map(i => i.domainId));
+  const allDomainIndicators = domainIds.size === 1 && applicableIndicators.length === INDICATORS.filter(i => i.domainId === [...domainIds][0] && applicable(i)).length;
+  if (domainIds.size > 1 || allDomainIndicators) {
+    const totals = [...domainIds].map(id => DOMAIN_DETAIL_PROGRESS[id]).filter(Boolean);
+    if (totals.length) {
+      const total = totals.reduce((n, x) => n + x[0], 0);
+      const verified = totals.reduce((n, x) => n + x[1], 0);
+      return { total, verified, uploaded: verified, missing: total - verified, complete: 0, indicatorCount: applicableIndicators.length, percent: pct(verified, total) };
+    }
+  }
   const detail = applicableIndicators.map(i => DOMAIN_DETAIL_ROWS[i.code]).filter(Boolean);
   if (detail.length) {
     const total = detail.reduce((n, x) => n + x[0], 0);
@@ -2234,7 +2245,7 @@ function renderHome() {
     <div class="card step"><span class="stepnum">3</span><div><b>التحقق الداخلي ومتابعة النواقص</b><p>مراجعة الشواهد واعتمادها داخليًا لرفع جاهزية المدرسة للتقويم الخارجي.</p></div></div>
   </div>
 
-  <div class="footnote">${icon('info', 'sm')} <div><b>منهجية الاحتساب:</b> تُحتسب أشرطة التقدم في بطاقات المجالات ونسبة الجاهزية بقسمة عدد خانات الشواهد التي تم التحقق منها داخليًا على إجمالي الخانات المنطبقة على المدرسة الحكومية (${INDICATORS.length} مؤشرًا و${SLOTS.length} شاهدًا). رفع الشاهد وحده لا يرفع النسبة؛ بل يلزم اعتماده في المراجعة الداخلية. البيانات الأساسية للمدرسة قابلة للتحديث في أي وقت من صفحة الإعدادات.</div></div></div></details>`;
+  <div class="footnote">${icon('info', 'sm')} <div><b>منهجية الاحتساب:</b> تُحتسب أشرطة التقدم في بطاقات المجالات ونسبة الجاهزية بقسمة عدد صفوف الشواهد المفعّلة على إجمالي صفوف الشواهد الظاهرة في المجالات الأربعة (160 صفًا). رفع الشاهد وحده لا يرفع النسبة؛ بل يلزم اعتماده في المراجعة الداخلية. البيانات الأساسية للمدرسة قابلة للتحديث في أي وقت من صفحة الإعدادات.</div></div></div></details>`;
 }
 
 function renderDomains() {
