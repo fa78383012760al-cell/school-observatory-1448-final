@@ -2070,14 +2070,11 @@ function domainInfo(d) {
   const inds = d.standards.flatMap(s => s.indicators), sc = score(inds), app = inds.filter(applicable).length;
   return { inds, sc, app };
 }
-// Published completion counts from the detailed domain checklists. Documentary verification remains local and separate.
-const HOME_EXECUTION = { '01': [18, 194], '02': [23, 60], '03': [6, 25], '04': [0, 21] };
-function domainCard(d, i, { execution } = {}) {
+function domainCard(d, i) {
   let { sc, app } = domainInfo(d);
-  const [done, total] = execution || [];
-  const percent = execution ? pct(done, total) : sc.percent;
-  const metric = execution ? 'تقدم التنفيذ' : 'جاهزية الشواهد';
-  const count = execution ? `${fmt(done)} من ${fmt(total)} خانة تنفيذ` : '';
+  const percent = sc.percent;
+  const metric = 'جاهزية الشواهد';
+  const count = `${fmt(sc.verified)} من ${fmt(sc.total)} خانات شاهد متحقق منها`;
   return `<a class="card domain-card ${d.accent} clickable" href="${esc(d.sourceUrl)}" target="_blank" rel="noopener" tabindex="0" aria-label="فتح ملف مجال ${esc(d.name)}">
     <div class="domain-head">
       <div class="domain-icon">${icon(domainIcon(i))}</div>
@@ -2089,7 +2086,7 @@ function domainCard(d, i, { execution } = {}) {
       <span><b>${fmt(sc.verified)}</b> شواهد متحقق منها</span>
     </div>
     <div class="domain-readiness"><span>${metric}</span><strong>${fmt(percent)}%</strong></div>
-    <div class="bar" role="progressbar" aria-label="${metric}" ${execution ? `aria-valuetext="${count} (${fmt(percent)}%)" title="${count}" ` : ''}aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div>
+    <div class="bar" role="progressbar" aria-label="${metric}" aria-valuetext="${count} (${fmt(percent)}%)" title="${count}" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div>
     <div class="domain-bottom"><span>فتح ملف المجال ${icon('arrow', 'sm')}</span></div>
   </a>`;
 }
@@ -2196,7 +2193,7 @@ function renderHome() {
   return `<header class="home-heading priority-heading">
     <div><h1>مجالات التقويم المدرسي</h1><p class="subtext">اختر المجال للوصول إلى المعايير والمؤشرات والشواهد.</p></div>
   </header>
-  <div class="domains priority-domains" aria-label="مجالات التقويم الأربعة">${DOMAINS.map((d, i) => domainCard(d, i, { execution: HOME_EXECUTION[d.id] })).join('')}</div>
+  <div class="domains priority-domains" aria-label="مجالات التقويم الأربعة">${DOMAINS.map((d, i) => domainCard(d, i)).join('')}</div>
   <div class="section-top followup-heading"><div><h2>ملخص المتابعة</h2><p class="subtext">حالة المؤشرات والشواهد في جميع المجالات.</p></div><button class="btn primary" data-go="tasks">${icon('clock','sm')} متابعة المهام</button></div>
   <div class="stats">
     ${statCard('grid', 'المجالات الأساسية', '4', 'مرتبطة بالمعايير الرسمية المعتمدة')}
@@ -2213,7 +2210,7 @@ function renderHome() {
     <div class="card step"><span class="stepnum">3</span><div><b>التحقق الداخلي ومتابعة النواقص</b><p>مراجعة الشواهد واعتمادها داخليًا لرفع جاهزية المدرسة للتقويم الخارجي.</p></div></div>
   </div>
 
-  <div class="footnote">${icon('info', 'sm')} <div><b>منهجية الاحتساب:</b> تُحتسب نسبة الجاهزية بقسمة عدد خانات الشواهد التي تم التحقق منها داخليًا على إجمالي الخانات المنطبقة على المدرسة الحكومية (${INDICATORS.length} مؤشرًا و${SLOTS.length} شاهدًا). تقدم التنفيذ في بطاقات المجالات هو نسبة خانات «تم التنفيذ» إلى جميع خانات التنفيذ في النسخة المنشورة من كل مجال، ولا يعني اعتماد الشواهد. البيانات الأساسية للمدرسة قابلة للتحديث في أي وقت من صفحة الإعدادات.</div></div></div></details>`;
+  <div class="footnote">${icon('info', 'sm')} <div><b>منهجية الاحتساب:</b> تُحتسب أشرطة التقدم في بطاقات المجالات ونسبة الجاهزية بقسمة عدد خانات الشواهد التي تم التحقق منها داخليًا على إجمالي الخانات المنطبقة على المدرسة الحكومية (${INDICATORS.length} مؤشرًا و${SLOTS.length} شاهدًا). رفع الشاهد وحده لا يرفع النسبة؛ بل يلزم اعتماده في المراجعة الداخلية. البيانات الأساسية للمدرسة قابلة للتحديث في أي وقت من صفحة الإعدادات.</div></div></div></details>`;
 }
 
 function renderDomains() {
