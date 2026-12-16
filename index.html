@@ -1981,13 +1981,33 @@ function recordsFor(sid) {
 // حالة منشورة مستخرجة من مجلدات Drive المؤكدة في الهيكل الحديث.
 // المطابقة هنا على مستوى المؤشر: وجود ملف في مجلد المؤشر يفعّل شواهده التابعة.
 const DRIVE_VERIFIED_CODES = new Set(["1-1-1-1", "1-1-1-2", "1-4-1-5", "2-1-1-2", "2-1-1-3", "2-1-1-4", "2-1-1-5", "2-1-1-8", "2-1-1-9", "2-2-1-1", "3-2-1-1", "3-2-1-2", "3-2-1-3", "4-2-1-2"]);
+// عداد الصفوف المنشور من صفحات المجالات الأربعة: [إجمالي الصفوف، المنفذ].
+// يُستخدم بدل SLOTS حتى تتطابق الرئيسية مع الصفوف التفصيلية الظاهرة للمستخدم.
+const DOMAIN_DETAIL_ROWS = {
+  "1-1-1-1": [22, 22], "1-1-1-2": [6, 6], "1-2-1-1": [5, 0], "1-2-1-3": [4, 0],
+  "1-3-1-1": [5, 0], "1-3-1-3": [5, 0], "1-4-1-1": [5, 0], "1-4-1-2": [5, 0],
+  "1-4-1-3": [17, 0], "1-4-1-5": [12, 12], "1-5-1-2": [4, 0],
+  "2-1-1-2": [8, 8], "2-1-1-3": [4, 4], "2-1-1-4": [4, 4], "2-1-1-5": [3, 3],
+  "2-1-1-8": [3, 3], "2-1-1-9": [3, 3], "2-2-1-1": [4, 4], "2-2-1-2": [4, 0],
+  "3-1-1-1": [3, 0], "3-2-1-1": [3, 3], "3-2-1-2": [3, 3], "3-2-1-3": [3, 3],
+  "3-2-1-4": [5, 0], "3-2-1-5": [2, 0], "3-2-1-6": [3, 0], "3-2-1-7": [3, 0],
+  "4-1-1-1": [4, 0], "4-2-1-2": [4, 4], "4-2-1-3": [4, 0]
+};
 function statusOf(sid) {
   const r = recordsFor(sid);
   if (!r.length && DRIVE_VERIFIED_CODES.has(bySlot[sid]?.code)) return 'verified';
   return r.some(x => x.review === 'verified') ? 'verified' : r.some(x => x.review === 'pending') ? 'pending' : r.some(x => x.review === 'rejected') ? 'rejected' : 'missing';
 }
 function score(indicators) {
-  const ids = new Set(indicators.filter(applicable).map(i => i.uid));
+  const applicableIndicators = indicators.filter(applicable);
+  const detail = applicableIndicators.map(i => DOMAIN_DETAIL_ROWS[i.code]).filter(Boolean);
+  if (detail.length) {
+    const total = detail.reduce((n, x) => n + x[0], 0);
+    const verified = detail.reduce((n, x) => n + x[1], 0);
+    const complete = detail.filter(x => x[0] > 0 && x[0] === x[1]).length;
+    return { total, verified, uploaded: verified, missing: total - verified, complete, indicatorCount: applicableIndicators.length, percent: pct(verified, total) };
+  }
+  const ids = new Set(applicableIndicators.map(i => i.uid));
   let slot = SLOTS.filter(s => ids.has(s.indicator));
   let verified = slot.filter(s => statusOf(s.id) === 'verified').length;
   let uploaded = slot.filter(s => statusOf(s.id) !== 'missing').length;
