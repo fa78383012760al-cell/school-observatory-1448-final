@@ -1135,7 +1135,7 @@ a.qr-box.qr-drive-code{border-style:solid;text-decoration:none;color:inherit;cur
 <body><div id="app-content"></div>
 <script src="content-1.js"></script>
 <script src="content-2.js"></script>
-<script>document.getElementById("app-content").innerHTML=window.__C.join("");</script>
+<script>window.__C=[...new Set(window.__C)];document.getElementById("app-content").innerHTML=window.__C.join("");</script>
 <script>
 (() => {
   const maxBytes = 12 * 1024 * 1024;
@@ -1177,13 +1177,19 @@ a.qr-box.qr-drive-code{border-style:solid;text-decoration:none;color:inherit;cur
     box.setAttribute('title', 'منفذ ' + c.done + ' من ' + c.total);
   }
 
+  // المؤشرات ذات النجمة (*) غير منطبقة على المدارس الحكومية: تبقى ظاهرة لكنها لا تدخل في نسبة المجال والمعيار
+  function notStarred(r) {
+    const th = r.closest('section.page.indicator') && r.closest('section.page.indicator').querySelector('table.grid thead th');
+    return !(th && th.textContent.indexOf('(*)') !== -1);
+  }
+
   function updatePies() {
     document.querySelectorAll('.pie-box').forEach((box) => {
       let rows;
       if (box.dataset.pie === 'domain') {
-        rows = document.querySelectorAll('.ev-row');
+        rows = Array.from(document.querySelectorAll('.ev-row')).filter(notStarred);
       } else if (box.dataset.pie === 'std') {
-        rows = document.querySelectorAll('.ev-row[data-std="' + box.dataset.std + '"]');
+        rows = Array.from(document.querySelectorAll('.ev-row[data-std="' + box.dataset.std + '"]')).filter(notStarred);
       } else {
         rows = box.closest('.blk').querySelectorAll('.ev-row');
       }

@@ -1981,19 +1981,98 @@ function recordsFor(sid) {
 // حالة منشورة مستخرجة من مجلدات Drive المؤكدة في الهيكل الحديث.
 // المطابقة هنا على مستوى المؤشر: وجود ملف في مجلد المؤشر يفعّل شواهده التابعة.
 const DRIVE_VERIFIED_CODES = new Set(["1-1-1-1", "1-1-1-2", "1-4-1-5", "2-1-1-2", "2-1-1-3", "2-1-1-4", "2-1-1-5", "2-1-1-8", "2-1-1-9", "2-2-1-1", "3-2-1-1", "3-2-1-2", "3-2-1-3", "4-2-1-2"]);
-// عداد الصفوف المنشور من صفحات المجالات الأربعة: [إجمالي الصفوف، المنفذ].
-// يُستخدم بدل SLOTS حتى تتطابق الرئيسية مع الصفوف التفصيلية الظاهرة للمستخدم.
-const DOMAIN_DETAIL_ROWS = {
-  "1-1-1-1": [22, 22], "1-1-1-2": [6, 6], "1-2-1-1": [5, 0], "1-2-1-3": [4, 0],
-  "1-3-1-1": [5, 0], "1-3-1-3": [5, 0], "1-4-1-1": [5, 0], "1-4-1-2": [5, 0],
-  "1-4-1-3": [17, 0], "1-4-1-5": [12, 12], "1-5-1-2": [4, 0],
-  "2-1-1-2": [8, 8], "2-1-1-3": [4, 4], "2-1-1-4": [4, 4], "2-1-1-5": [3, 3],
-  "2-1-1-8": [3, 3], "2-1-1-9": [3, 3], "2-2-1-1": [4, 4], "2-2-1-2": [4, 0],
-  "3-1-1-1": [3, 0], "3-2-1-1": [3, 3], "3-2-1-2": [3, 3], "3-2-1-3": [3, 3],
-  "3-2-1-4": [5, 0], "3-2-1-5": [2, 0], "3-2-1-6": [3, 0], "3-2-1-7": [3, 0],
-  "4-1-1-1": [4, 0], "4-2-1-2": [4, 4], "4-2-1-3": [4, 0]
+// ============================================================
+// مصدر الصفوف: صفحات المجالات الأربعة نفسها (عنصر .ev-row).
+// القاعدة المطبقة هنا هي قاعدة دوائر النسبة داخل تلك الصفحات حرفيًا:
+//   الإجمالي = عدد كل صفوف .ev-row في الصفحة (الصفحات العادية وصفحات «تابع» وصفحات tight)
+//   المنفذ   = الصفوف التي يحمل مربع «تم التنفيذ» فيها الوسم checked
+// لا يوجد عداد داخلي آخر: DOMAIN_DETAIL_ROWS = { رمز المؤشر: [إجمالي الصفوف، المنفذ] }
+// القيم التالية نسخة احتياطية مولّدة من الصفحات؛ وعند التشغيل عبر خادم تُستبدل بقراءة مباشرة
+// من الصفحات (syncDomainRowsFromPages) فلا تتباعد الرئيسية عن صفحات المجالات إذا حُدّثت علامات التنفيذ.
+// ============================================================
+const DOMAIN_DETAIL_ROWS_SNAPSHOT = {
+  "1-1-1-1": [22, 22], "1-1-1-2": [15, 6], "1-2-1-1": [5, 0], "1-2-1-2": [8, 0],
+  "1-2-1-3": [4, 0], "1-2-1-4": [8, 0], "1-2-1-5": [20, 0], "1-3-1-1": [5, 0],
+  "1-3-1-2": [10, 0], "1-3-1-3": [14, 0], "1-4-1-1": [5, 0], "1-4-1-2": [5, 0],
+  "1-4-1-3": [23, 0], "1-4-1-4": [7, 0], "1-4-1-5": [12, 12], "1-4-1-6": [10, 2],
+  "1-4-1-7": [10, 3], "1-5-1-1": [7, 0], "1-5-1-2": [4, 0], "2-1-1-1": [5, 3], "2-1-1-2": [8, 8],
+  "2-1-1-3": [4, 4], "2-1-1-4": [4, 4], "2-1-1-5": [3, 3], "2-1-1-6": [7, 4], "2-1-1-7": [5, 1],
+  "2-1-1-8": [3, 3], "2-1-1-9": [3, 3], "2-2-1-1": [4, 4], "2-2-1-2": [4, 0], "2-2-1-3": [5, 1],
+  "2-2-1-4": [5, 1], "3-1-1-1": [3, 0], "3-2-1-1": [3, 3], "3-2-1-2": [3, 3], "3-2-1-3": [3, 3],
+  "3-2-1-4": [5, 0], "3-2-1-5": [2, 0], "3-2-1-6": [3, 0], "3-2-1-7": [3, 0], "4-1-1-1": [4, 0],
+  "4-2-1-1": [9, 0], "4-2-1-2": [4, 4], "4-2-1-3": [4, 0]
 };
-const DOMAIN_DETAIL_PROGRESS = { "01": [90, 40], "02": [33, 29], "03": [25, 9], "04": [12, 4] };
+let DOMAIN_DETAIL_ROWS = { ...DOMAIN_DETAIL_ROWS_SNAPSHOT };
+let DOMAIN_ROWS_SOURCE = 'snapshot';
+// [إجمالي الصفوف، المنفذ] لمجال كامل = مجموع صفوف مؤشراته المنطبقة فقط (تُستثنى المؤشرات ذات النجمة (*) للمدارس الحكومية).
+function domainDetailProgress(id) {
+  const prefix = (parseInt(id, 10) || 0) + '-';
+  // المؤشرات ذات النجمة (*) غير المنطبقة على نوع المدرسة لا تدخل في الاحتساب (applicable)
+  const rows = Object.entries(DOMAIN_DETAIL_ROWS)
+    .filter(([code]) => code.startsWith(prefix) && applicable(INDICATORS.find(i => i.code === code) || {}))
+    .map(([, v]) => v);
+  return rows.length ? [rows.reduce((n, x) => n + x[0], 0), rows.reduce((n, x) => n + x[1], 0)] : undefined;
+}
+// تحليل صفحة مجال: يعيد { رمز المؤشر: [إجمالي، منفذ] } بالقاعدة نفسها المستخدمة داخل الصفحة،
+// أو null إذا لم يتطابق مجموع صفوف المؤشرات مع مجموع .ev-row في الصفحة (حماية من قراءة ناقصة).
+function countRowsByIndicator(doc) {
+  const byCode = {};
+  doc.querySelectorAll('section.page.indicator').forEach(sec => {
+    const th = sec.querySelector('table.grid thead th');
+    const m = th && th.textContent.match(/\d-\d-\d-\d+/);
+    if (!m) return;
+    const rows = [...sec.querySelectorAll('.ev-row')];
+    const t = byCode[m[0]] || (byCode[m[0]] = [0, 0]);
+    t[0] += rows.length;
+    t[1] += rows.filter(r => r.querySelector('.cb-done[checked]')).length;
+  });
+  const sum = Object.values(byCode).reduce((n, x) => n + x[0], 0);
+  return sum && sum === doc.querySelectorAll('.ev-row').length ? byCode : null;
+}
+async function fetchDomainDocument(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const app = doc.getElementById('app-content');
+  const srcs = [...doc.querySelectorAll('script[src]')].map(x => new URL(x.getAttribute('src'), res.url).href);
+  if (app && srcs.length) {
+    // الإدارة المدرسية: المحتوى مقسّم على content-1.js وcontent-2.js. تُدمج مرة واحدة وتُحذف أي قطعة مكررة بالنص نفسه.
+    const win = { __C: [] };
+    for (const src of srcs) {
+      const r = await fetch(src, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      new Function('window', await r.text())(win);
+    }
+    app.innerHTML = [...new Set(win.__C)].join('');
+  }
+  return doc;
+}
+async function syncDomainRowsFromPages() {
+  if (location.protocol === 'file:') return;
+  const next = {};
+  let ok = 0;
+  for (const d of DOMAINS) {
+    try {
+      const counts = countRowsByIndicator(await fetchDomainDocument(d.sourceUrl));
+      if (!counts) continue;
+      Object.assign(next, counts);
+      ok++;
+    } catch (e) { /* تبقى النسخة الاحتياطية لهذا المجال */ }
+  }
+  if (!ok) return;
+  const merged = { ...DOMAIN_DETAIL_ROWS_SNAPSHOT };
+  DOMAINS.forEach(d => {
+    const prefix = (parseInt(d.id, 10) || 0) + '-';
+    if (Object.keys(next).some(c => c.startsWith(prefix))) {
+      Object.keys(merged).filter(c => c.startsWith(prefix)).forEach(c => delete merged[c]);
+    }
+  });
+  Object.assign(merged, next);
+  const changed = JSON.stringify(merged) !== JSON.stringify(DOMAIN_DETAIL_ROWS);
+  DOMAIN_DETAIL_ROWS = merged;
+  DOMAIN_ROWS_SOURCE = ok === DOMAINS.length ? 'live' : 'partial';
+  if (changed && !busy) render();
+}
 function statusOf(sid) {
   const r = recordsFor(sid);
   if (!r.length && DRIVE_VERIFIED_CODES.has(bySlot[sid]?.code)) return 'verified';
@@ -2004,7 +2083,7 @@ function score(indicators) {
   const domainIds = new Set(applicableIndicators.map(i => i.domainId || (i.code ? String(i.code).split('-')[0].padStart(2, '0') : '')).filter(Boolean));
   const allDomainIndicators = domainIds.size === 1 && applicableIndicators.length === INDICATORS.filter(i => i.domainId === [...domainIds][0] && applicable(i)).length;
   if (domainIds.size > 1 || allDomainIndicators) {
-    const totals = [...domainIds].map(id => DOMAIN_DETAIL_PROGRESS[id]).filter(Boolean);
+    const totals = [...domainIds].map(id => domainDetailProgress(id)).filter(Boolean);
     if (totals.length) {
       const total = totals.reduce((n, x) => n + x[0], 0);
       const verified = totals.reduce((n, x) => n + x[1], 0);
@@ -2245,7 +2324,7 @@ function renderHome() {
     <div class="card step"><span class="stepnum">3</span><div><b>التحقق الداخلي ومتابعة النواقص</b><p>مراجعة الشواهد واعتمادها داخليًا لرفع جاهزية المدرسة للتقويم الخارجي.</p></div></div>
   </div>
 
-  <div class="footnote">${icon('info', 'sm')} <div><b>منهجية الاحتساب:</b> تُحتسب أشرطة التقدم في بطاقات المجالات ونسبة الجاهزية بقسمة عدد صفوف الشواهد المفعّلة على إجمالي صفوف الشواهد الظاهرة في المجالات الأربعة (160 صفًا). رفع الشاهد وحده لا يرفع النسبة؛ بل يلزم اعتماده في المراجعة الداخلية. البيانات الأساسية للمدرسة قابلة للتحديث في أي وقت من صفحة الإعدادات.</div></div></div></details>`;
+  <div class="footnote">${icon('info', 'sm')} <div><b>منهجية الاحتساب:</b> تُحتسب أشرطة التقدم في بطاقات المجالات ونسبة الجاهزية بقسمة عدد صفوف الشواهد المفعّلة على إجمالي صفوف الشواهد الظاهرة في صفحات المجالات الأربعة (${fmt(sc.total)} صفًا؛ ${fmt(sc.verified)} منها مفعّلة)، وهي الصفوف نفسها التي تحسب منها دوائر النسبة داخل كل صفحة مجال، دون عداد داخلي مستقل. ولا تدخل في الاحتساب المؤشرات ذات النجمة (*) غير المنطبقة على المدارس الحكومية. رفع الشاهد وحده لا يرفع النسبة؛ بل يلزم اعتماده في المراجعة الداخلية. البيانات الأساسية للمدرسة قابلة للتحديث في أي وقت من صفحة الإعدادات.</div></div></div></details>`;
 }
 
 function renderDomains() {
@@ -3204,6 +3283,7 @@ window.addEventListener('hashchange', () => { searchClose(); render(); window.sc
 
 load();
 render();
+syncDomainRowsFromPages();
 if (migrationNotice) {
   const m = migrationNotice;
   setTimeout(() => toast(`تم تحديث المرصد إلى الإصدار الثالث: نُقل ${m.moved} سجلًا تلقائيًا${m.review ? `، و${m.review} سجلًا برموز قديمة مشتركة بانتظار الإسناد اليدوي من صفحة الشواهد` : ''}.`), 600);
