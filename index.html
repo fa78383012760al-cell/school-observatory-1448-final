@@ -2001,7 +2001,7 @@ function statusOf(sid) {
 }
 function score(indicators) {
   const applicableIndicators = indicators.filter(applicable);
-  const domainIds = new Set(applicableIndicators.map(i => i.domainId));
+  const domainIds = new Set(applicableIndicators.map(i => i.domainId || (i.code ? String(i.code).split('-')[0].padStart(2, '0') : '')).filter(Boolean));
   const allDomainIndicators = domainIds.size === 1 && applicableIndicators.length === INDICATORS.filter(i => i.domainId === [...domainIds][0] && applicable(i)).length;
   if (domainIds.size > 1 || allDomainIndicators) {
     const totals = [...domainIds].map(id => DOMAIN_DETAIL_PROGRESS[id]).filter(Boolean);
