@@ -151,14 +151,14 @@
     finally { remoteBusy = false; }
   }
   function queueRemotePush(overrides) { clearTimeout(remoteTimer); remoteTimer = setTimeout(() => pushRemote(overrides), 500); }
-  async function syncRemote() {
+  async function syncRemote(showMessage = false) {
     // القراءة عامة من المستودع العام: تعمل بضغطة زر على كل الأجهزة دون توكن.
     try {
       const remote = await fetchRemote();
       const overrides = remote.overrides || {};
       if (Object.keys(overrides).length || !Object.keys(readState()).length) setRemoteState(overrides);
       else { applyState(); updatePies(); }
-      showSyncMessage('تم تحديث البيانات إلى آخر نسخة معتمدة.');
+      if (showMessage) showSyncMessage('تم تحديث البيانات إلى آخر نسخة معتمدة.');
       return true;
     } catch (err) { return false; } // فشل التحديث صامت: تبقى البيانات الحالية دون أي رسالة خطأ
   }
@@ -200,7 +200,7 @@
     document.body.insertAdjacentHTML('beforeend', `<div class="school-sync-widget"><button id="schoolSyncButton" class="school-sync-button" type="button"></button><button id="schoolSyncLogout" class="school-sync-button" type="button" hidden style="margin-right:6px;background:#a53c42">خروج</button></div><div id="schoolSyncBackdrop" class="school-sync-backdrop" hidden><form id="schoolSyncForm" class="school-sync-dialog" dir="rtl"><h2>تسجيل الدخول للمزامنة</h2><p>أدخل Fine-grained GitHub Token الذي يملك صلاحية Contents للقراءة والكتابة في مستودع المرصد. لن يُحفظ داخل ملفات المشروع.</p><label for="schoolSyncToken">توكن المزامنة</label><input id="schoolSyncToken" type="password" autocomplete="off" required dir="ltr"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input id="schoolSyncRemember" type="checkbox" checked> تذكر التوكن على هذا الجهاز</label><div id="schoolSyncStatus" class="school-sync-status" role="status"></div><div class="school-sync-actions"><button class="school-sync-submit" type="submit">دخول ومزامنة</button><button class="school-sync-cancel" type="button">إلغاء</button></div></form></div><div id="schoolSyncMessage" class="school-sync-message" role="status" aria-live="polite"></div>`);
     updateAuthUI();
     const form = document.getElementById('schoolSyncForm'), backdrop = document.getElementById('schoolSyncBackdrop');
-    document.getElementById('schoolSyncButton').addEventListener('click', async () => { const b=document.getElementById('schoolSyncButton'); b.disabled=true; b.textContent='جارٍ التحديث…'; await syncRemote(); b.disabled=false; updateAuthUI(); });
+    document.getElementById('schoolSyncButton').addEventListener('click', async () => { const b=document.getElementById('schoolSyncButton'); b.disabled=true; b.textContent='جارٍ التحديث…'; await syncRemote(true); b.disabled=false; updateAuthUI(); });
     document.getElementById('schoolSyncLogout').addEventListener('click', logoutGithub);
     document.querySelector('.school-sync-cancel').addEventListener('click', () => { backdrop.hidden = true; });
     backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.hidden = true; });
