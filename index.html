@@ -2123,8 +2123,17 @@ async function syncDomainRowsFromPages() {
 }
 function statusOf(sid) {
   const r = recordsFor(sid);
-  if (!r.length && DRIVE_VERIFIED_CODES.has(bySlot[sid]?.code)) return 'verified';
-  return r.some(x => x.review === 'verified') ? 'verified' : r.some(x => x.review === 'pending') ? 'pending' : r.some(x => x.review === 'rejected') ? 'rejected' : 'missing';
+  if (r.some(x => x.review === 'verified')) return 'verified';
+  if (r.some(x => x.review === 'pending')) return 'pending';
+  if (r.some(x => x.review === 'rejected')) return 'rejected';
+  // توحيد الواجهتين: حالة الشاهد في الواجهة الخارجية تُشتق من صفوف الشواهد
+  // المفعّلة في صفحة المجال الداخلية نفسها، فلا يظهر «غير مرفوع» لشاهد منفذ داخليًا.
+  const code = bySlot[sid]?.code;
+  const rows = code ? DOMAIN_DETAIL_ROWS[code] : null;
+  if (rows && rows[0] > 0 && rows[1] >= rows[0]) return 'verified';
+  if (rows && rows[1] > 0) return 'partial';
+  if (code && DRIVE_VERIFIED_CODES.has(code)) return 'verified';
+  return 'missing';
 }
 function score(indicators) {
   const applicableIndicators = indicators.filter(applicable);
@@ -2156,7 +2165,7 @@ function indicatorStatus(i) {
   if (!applicable(i)) return 'na';
   let statuses = i.slots.map(s => statusOf(s.id));
   if (statuses.every(x => x === 'verified')) return 'complete';
-  if (statuses.some(x => x === 'verified') || statuses.some(x => x === 'pending')) return 'progress';
+  if (statuses.some(x => x === 'verified') || statuses.some(x => x === 'pending') || statuses.some(x => x === 'partial')) return 'progress';
   if (statuses.some(x => x === 'rejected')) return 'rejected';
   return 'missing';
 }
@@ -2165,6 +2174,7 @@ function pillStatus(st) {
     verified: ['تم التحقق داخليًا', 'ok'],
     pending: ['بانتظار المراجعة', 'pending'],
     rejected: ['يحتاج تصحيحًا', 'danger'],
+    partial: ['منفذ جزئيًا في صفحة المجال', 'pending'],
     missing: ['غير مرفوع', 'neutral'],
     complete: ['موثق بالكامل', 'ok'],
     progress: ['قيد التوثيق', 'pending'],
@@ -2643,7 +2653,7 @@ function taskList() {
   let q = filters.taskRole, stage = filters.taskStatus;
   let list = activeSlots().filter(sl => (q === 'all' || ownerOf(sl) === q) && (stage === 'all' || (stage === 'open' ? statusOf(sl.id) !== 'verified' : statusOf(sl.id) === stage)));
   let sorted = list.sort((a, b) => {
-    let st = x => ({ rejected: 0, missing: 1, pending: 2, verified: 3 })[statusOf(x.id)] ?? 9;
+    let st = x => ({ rejected: 0, missing: 1, partial: 2, pending: 3, verified: 4 })[statusOf(x.id)] ?? 9;
     return st(a) - st(b);
   });
   if (!sorted.length) return `<div class="card empty">${icon('check', 'big')}<h3>لا توجد مهام مطابقة</h3><p>يمكنك تغيير عامل التصفية للاطلاع على جميع المسؤوليات.</p></div>`;
@@ -2705,6 +2715,7 @@ function renderTasks() {
     <select class="field" id="task-status-filter">
       <option value="open" ${filters.taskStatus === 'open' ? 'selected' : ''}>غير مكتمل توثيقيًا</option>
       <option value="missing" ${filters.taskStatus === 'missing' ? 'selected' : ''}>غير مرفوع</option>
+      <option value="partial" ${filters.taskStatus === 'partial' ? 'selected' : ''}>منفذ جزئيًا في صفحة المجال</option>
       <option value="pending" ${filters.taskStatus === 'pending' ? 'selected' : ''}>بانتظار المراجعة</option>
       <option value="rejected" ${filters.taskStatus === 'rejected' ? 'selected' : ''}>يحتاج تصحيحًا</option>
       <option value="verified" ${filters.taskStatus === 'verified' ? 'selected' : ''}>تم التحقق</option>
@@ -3169,7 +3180,7 @@ function csvExport() {
       sl.kind,
       displayOwner(sl),
       dueOf(sl),
-      { verified: 'تم التحقق', pending: 'بانتظار المراجعة', rejected: 'يحتاج تصحيحًا', missing: 'غير مرفوع' }[statusOf(sl.id)],
+      { verified: 'تم التحقق', partial: 'منفذ جزئيًا في صفحة المجال', pending: 'بانتظار المراجعة', rejected: 'يحتاج تصحيحًا', missing: 'غير مرفوع' }[statusOf(sl.id)],
       recordsFor(sl.id).length
     ]);
   }
