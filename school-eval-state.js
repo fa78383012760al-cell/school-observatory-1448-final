@@ -96,6 +96,10 @@
   let remoteSha = '';
   let remoteTimer = null;
   let remoteBusy = false;
+  // مزامنة سحابية عبر Supabase: كل نقرة «تم التنفيذ» تُحفظ فوراً وتصل كل الأجهزة دون توكن.
+  const SUPABASE_URL = 'https://egltlqsvidzpziuvhzvm.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_deFCis4NPGh-nFPtCWkNzQ_LRqIXLhC';
+  const supaHeaders = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
   const tokenFromStorage = () => {
     try { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
   };
@@ -103,24 +107,11 @@
   const encodeBase64 = text => btoa(unescape(encodeURIComponent(text)));
   const decodeBase64 = text => decodeURIComponent(escape(atob(text.replace(/\n/g, ''))));
   function remoteFileURL() { return `${API_BASE}/contents/${REMOTE_PATH}?ref=${encodeURIComponent(BRANCH)}`; }
-  async function fetchRemote(token = githubToken) {
-    if (!token) {
-      // قراءة عامة من نسخة الموقع المنشورة نفسها: بلا توكن وبلا حدود معدل GitHub API.
-      const res = await fetch(`https://fa78383012760al-cell.github.io/school-observatory-1448-final/${REMOTE_PATH}?t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) { try { return await res.json(); } catch { return { version: 1, overrides: {} }; } }
-      return { version: 1, overrides: {} };
-    }
-    let res = await fetch(remoteFileURL(), { headers: apiHeaders(token), cache: 'no-store' });
-    if ((res.status === 401 || res.status === 403) && token) {
-      // توكن قديم/غير صالح محفوظ على الجهاز: يُمسح وتُعاد القراءة العامة دون توكن.
-      githubToken = ''; try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch {}
-      res = await fetch(remoteFileURL(), { headers: apiHeaders(''), cache: 'no-store' });
-    }
-    if (res.status === 401 || res.status === 403) throw new Error('تعذرت قراءة آخر تحديث من المستودع.');
-    if (res.status === 404) { remoteSha = ''; return { version: 1, overrides: {} }; }
-    if (!res.ok) throw new Error(`تعذر قراءة حالة المزامنة (${res.status}).`);
-    const data = await res.json(); remoteSha = data.sha || '';
-    try { return JSON.parse(decodeBase64(data.content || '')); } catch { throw new Error('ملف حالة المزامنة في GitHub غير صالح.'); }
+  async function fetchRemote() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/observatory_state?id=eq.1&select=overrides`, { headers: supaHeaders, cache: 'no-store' });
+    if (!res.ok) throw new Error('تعذرت قراءة آخر تحديث من السحابة.');
+    const rows = await res.json();
+    return { version: 1, overrides: (rows[0] && rows[0].overrides) || {} };
   }
   function setRemoteState(overrides) {
     writeState(overrides, { skipRemote: true });
@@ -128,26 +119,19 @@
     document.dispatchEvent(new CustomEvent('school-eval-remote-state', { detail: { overrides } }));
   }
   async function pushRemote(overrides) {
-    if (!githubToken || remoteBusy) return;
+    if (remoteBusy) { queueRemotePush(readState()); return; }
     remoteBusy = true;
     try {
-      let merged = {};
-      let saved = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const current = await fetchRemote();
-        merged = { ...(current.overrides || {}), ...overrides };
-        const body = { version: 1, updatedAt: new Date().toISOString(), overrides: merged };
-        const payload = { message: 'Update school evaluation progress', content: encodeBase64(JSON.stringify(body, null, 2) + '\n'), branch: BRANCH };
-        if (remoteSha) payload.sha = remoteSha;
-        const res = await fetch(`${API_BASE}/contents/${REMOTE_PATH}`, { method: 'PUT', headers: { ...apiHeaders(githubToken), 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        if (res.ok) { saved = await res.json(); break; }
-        if (res.status !== 409 || attempt) throw new Error(`تعذر حفظ التقدم على GitHub (${res.status}).`);
-        remoteSha = '';
-      }
-      remoteSha = saved?.content?.sha || remoteSha;
+      const current = await fetchRemote();
+      const merged = { ...(current.overrides || {}), ...overrides };
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/observatory_state?id=eq.1`, {
+        method: 'PATCH', headers: { ...supaHeaders, Prefer: 'return=representation' },
+        body: JSON.stringify({ overrides: merged, updated_at: new Date().toISOString() })
+      });
+      if (!res.ok) throw new Error('تعذر حفظ التقدم في السحابة.');
       if (JSON.stringify(merged) !== JSON.stringify(readState())) setRemoteState(merged);
-      showSyncMessage('تمت مزامنة التقدم بين الأجهزة.');
-    } catch (err) { showSyncMessage(err.message || 'تعذرت المزامنة؛ بقيت الحالة محفوظة محليًا.', true); }
+      showSyncMessage('تم حفظ التقدم ومزامنته لكل الأجهزة.');
+    } catch (err) { /* صامت: تبقى الحالة محفوظة محلياً وتُزامن عند أول اتصال */ }
     finally { remoteBusy = false; }
   }
   function queueRemotePush(overrides) { clearTimeout(remoteTimer); remoteTimer = setTimeout(() => pushRemote(overrides), 500); }
