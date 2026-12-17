@@ -1687,6 +1687,9 @@ body:not([data-view="home"]) .page-head {background:linear-gradient(115deg,var(-
   .domain-card:hover{transform:translateY(-4px);box-shadow:0 20px 38px rgba(7,59,63,.22);}
   .sidebar .nav-item{color:#d7efec;}
   .sidebar .side-label{color:#9fd0c9;}
+  .refresh-btn{border:0;border-radius:11px;background:linear-gradient(135deg,#009b8f,#046a63);color:#fff;font-weight:800;padding:10px 16px;box-shadow:0 8px 20px rgba(4,106,99,.28);white-space:nowrap;}
+  .refresh-btn:disabled{opacity:.6;}
+  @media(max-width:640px){.refresh-btn{padding:9px 11px;font-size:12.5px;}}
   .stat{border-radius:18px;box-shadow:0 10px 24px rgba(7,59,63,.07);}
   @media(max-width:920px){.hero-banner{flex-direction:column;align-items:stretch;text-align:center;}.hero-copy{max-width:none;}.hero-desc{margin-inline:auto;}.hero-chips{justify-content:center;}.hero-side{flex-direction:row;justify-content:center;flex-wrap:wrap;}}
   @media(max-width:640px){.hero-banner{padding:20px 16px;border-radius:20px;}.hero-ring{width:124px;height:124px;}.hero-ring-core{width:98px;height:98px;}.hero-ring-core strong{font-size:28px;}.hero-logo.school img,.hero-logo.moe img{height:50px;}.logo-top{display:none!important;}}
@@ -1757,6 +1760,7 @@ body:not([data-view="home"]) .page-head {background:linear-gradient(115deg,var(-
         </div>
       </div>
       <div class="top-actions">
+        <button class="refresh-btn" data-action="refresh-all" title="جلب آخر نسخة معتمدة إلى هذا الجهاز دون توكن">⟳ تحديث البيانات</button>
         <button class="plain-icon" aria-label="البحث السريع" title="البحث السريع في المؤشرات (Ctrl+K)" data-action="search"><svg class="icon"><use href="#i-search"/></svg></button>
         <button class="plain-icon" aria-label="الإعدادات" title="إعدادات المدرسة والبيانات الأساسية" data-go="settings"><svg class="icon"><use href="#i-settings"/></svg></button>
       </div>
@@ -3264,6 +3268,12 @@ document.addEventListener('click', async e => {
   e.preventDefault();
   if (action === 'close-search') { searchClose(); return; }
   if (action === 'search') { searchOpen(); return; }
+  if (action === 'refresh-all') {
+    const b = t; const old = b.textContent; b.disabled = true; b.textContent = 'جارٍ التحديث…';
+    try { await window.schoolEval?.syncRemote?.(); await syncDomainRowsFromPages(); render(); const sc = score(activeIndicators()); toast(`تم التحديث إلى آخر نسخة معتمدة — ${fmt(sc.percent)}% (${fmt(sc.verified)} من ${fmt(sc.total)})`); }
+    catch (e) { toast('تعذر التحديث؛ تحقق من الاتصال بالإنترنت'); }
+    b.disabled = false; b.textContent = old; return;
+  }
   if (action === 'close-modal') { closeModal(); return; }
   if (action === 'add-evidence') { addModal(t.dataset.slot); return; }
   if (action === 'view-record') { await openEvidence(t.dataset.id); return; }

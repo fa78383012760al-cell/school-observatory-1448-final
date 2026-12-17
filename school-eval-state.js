@@ -99,7 +99,7 @@
   const tokenFromStorage = () => {
     try { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
   };
-  const apiHeaders = token => ({ Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' });
+  const apiHeaders = token => token ? ({ Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' }) : ({ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
   const encodeBase64 = text => btoa(unescape(encodeURIComponent(text)));
   const decodeBase64 = text => decodeURIComponent(escape(atob(text.replace(/\n/g, ''))));
   function remoteFileURL() { return `${API_BASE}/contents/${REMOTE_PATH}?ref=${encodeURIComponent(BRANCH)}`; }
@@ -141,9 +141,15 @@
   }
   function queueRemotePush(overrides) { clearTimeout(remoteTimer); remoteTimer = setTimeout(() => pushRemote(overrides), 500); }
   async function syncRemote() {
-    if (!githubToken) return false;
-    try { const remote = await fetchRemote(); setRemoteState(remote.overrides || {}); showSyncMessage('تم تحميل آخر حالة من GitHub.'); return true; }
-    catch (err) { showSyncMessage(err.message || 'تعذرت قراءة الحالة المشتركة.', true); return false; }
+    // القراءة عامة من المستودع العام: تعمل بضغطة زر على كل الأجهزة دون توكن.
+    try {
+      const remote = await fetchRemote();
+      const overrides = remote.overrides || {};
+      if (Object.keys(overrides).length || !Object.keys(readState()).length) setRemoteState(overrides);
+      else { applyState(); updatePies(); }
+      showSyncMessage('تم تحديث البيانات إلى آخر نسخة معتمدة.');
+      return true;
+    } catch (err) { showSyncMessage(err.message || 'تعذرت قراءة آخر تحديث؛ تحقق من الاتصال.', true); return false; }
   }
   function showSyncMessage(message, bad = false) {
     const el = document.getElementById('schoolSyncMessage'); if (!el) return;
@@ -171,7 +177,7 @@
   }
   function updateAuthUI() {
     const button = document.getElementById('schoolSyncButton'); if (!button) return;
-    button.textContent = githubToken ? 'تحديث التقدم' : 'إعداد التحديث لأول مرة';
+    button.textContent = '⟳ تحديث البيانات'; button.title = 'جلب آخر نسخة معتمدة إلى هذا الجهاز دون توكن';
     button.classList.toggle('connected', !!githubToken);
     const logout = document.getElementById('schoolSyncLogout'); if (logout) logout.hidden = !githubToken;
   }
@@ -183,12 +189,12 @@
     document.body.insertAdjacentHTML('beforeend', `<div class="school-sync-widget"><button id="schoolSyncButton" class="school-sync-button" type="button"></button><button id="schoolSyncLogout" class="school-sync-button" type="button" hidden style="margin-right:6px;background:#a53c42">خروج</button></div><div id="schoolSyncBackdrop" class="school-sync-backdrop" hidden><form id="schoolSyncForm" class="school-sync-dialog" dir="rtl"><h2>تسجيل الدخول للمزامنة</h2><p>أدخل Fine-grained GitHub Token الذي يملك صلاحية Contents للقراءة والكتابة في مستودع المرصد. لن يُحفظ داخل ملفات المشروع.</p><label for="schoolSyncToken">توكن المزامنة</label><input id="schoolSyncToken" type="password" autocomplete="off" required dir="ltr"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input id="schoolSyncRemember" type="checkbox" checked> تذكر التوكن على هذا الجهاز</label><div id="schoolSyncStatus" class="school-sync-status" role="status"></div><div class="school-sync-actions"><button class="school-sync-submit" type="submit">دخول ومزامنة</button><button class="school-sync-cancel" type="button">إلغاء</button></div></form></div><div id="schoolSyncMessage" class="school-sync-message" role="status" aria-live="polite"></div>`);
     updateAuthUI();
     const form = document.getElementById('schoolSyncForm'), backdrop = document.getElementById('schoolSyncBackdrop');
-    document.getElementById('schoolSyncButton').addEventListener('click', async () => { if (githubToken) { await syncRemote(); } else { backdrop.hidden = false; document.getElementById('schoolSyncToken').focus(); } });
+    document.getElementById('schoolSyncButton').addEventListener('click', async () => { const b=document.getElementById('schoolSyncButton'); b.disabled=true; b.textContent='جارٍ التحديث…'; await syncRemote(); b.disabled=false; updateAuthUI(); });
     document.getElementById('schoolSyncLogout').addEventListener('click', logoutGithub);
     document.querySelector('.school-sync-cancel').addEventListener('click', () => { backdrop.hidden = true; });
     backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.hidden = true; });
     form.addEventListener('submit', async e => { e.preventDefault(); const status = document.getElementById('schoolSyncStatus'); status.textContent = 'جارٍ التحقق والمزامنة…'; try { await loginGithub(document.getElementById('schoolSyncToken').value, document.getElementById('schoolSyncRemember').checked); backdrop.hidden = true; } catch (err) { status.textContent = err.message; } });
-    document.getElementById('schoolSyncButton').addEventListener('contextmenu', e => { if (!githubToken) return; e.preventDefault(); logoutGithub(); });
+    document.getElementById('schoolSyncButton').addEventListener('contextmenu', e => { e.preventDefault(); if (githubToken) logoutGithub(); else { backdrop.hidden = false; document.getElementById('schoolSyncToken').focus(); } });
   }
   function ensureUI() {
     if (!document.getElementById('schoolConfirm')) {
@@ -261,8 +267,8 @@
   githubToken = tokenFromStorage();
   if (typeof document !== 'undefined') {
     ensureAuthUI();
-    if (githubToken) setTimeout(() => syncRemote(), 0);
+    setTimeout(() => syncRemote(), 0);
   }
-  window.schoolEval = { STORAGE_KEY, rowKey, readState, writeState, isDone, applyState, count, notStarred };
+  window.schoolEval = { STORAGE_KEY, rowKey, readState, writeState, isDone, applyState, count, notStarred, syncRemote };
   if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDomain); else initDomain(); }
 })();
