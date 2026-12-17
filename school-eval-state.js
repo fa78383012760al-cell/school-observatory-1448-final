@@ -104,8 +104,13 @@
   const decodeBase64 = text => decodeURIComponent(escape(atob(text.replace(/\n/g, ''))));
   function remoteFileURL() { return `${API_BASE}/contents/${REMOTE_PATH}?ref=${encodeURIComponent(BRANCH)}`; }
   async function fetchRemote(token = githubToken) {
-    const res = await fetch(remoteFileURL(), { headers: apiHeaders(token), cache: 'no-store' });
-    if (res.status === 401 || res.status === 403) throw new Error('التوكن غير صالح أو لا يملك صلاحية الوصول إلى المستودع.');
+    let res = await fetch(remoteFileURL(), { headers: apiHeaders(token), cache: 'no-store' });
+    if ((res.status === 401 || res.status === 403) && token) {
+      // توكن قديم/غير صالح محفوظ على الجهاز: يُمسح وتُعاد القراءة العامة دون توكن.
+      githubToken = ''; try { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); } catch {}
+      res = await fetch(remoteFileURL(), { headers: apiHeaders(''), cache: 'no-store' });
+    }
+    if (res.status === 401 || res.status === 403) throw new Error('تعذرت قراءة آخر تحديث من المستودع.');
     if (res.status === 404) { remoteSha = ''; return { version: 1, overrides: {} }; }
     if (!res.ok) throw new Error(`تعذر قراءة حالة المزامنة (${res.status}).`);
     const data = await res.json(); remoteSha = data.sha || '';
