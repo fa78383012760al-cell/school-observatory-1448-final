@@ -171,7 +171,7 @@
   }
   function updateAuthUI() {
     const button = document.getElementById('schoolSyncButton'); if (!button) return;
-    button.textContent = githubToken ? 'مزامنة GitHub' : 'تسجيل الدخول للمزامنة';
+    button.textContent = githubToken ? 'تحديث التقدم' : 'إعداد التحديث لأول مرة';
     button.classList.toggle('connected', !!githubToken);
     const logout = document.getElementById('schoolSyncLogout'); if (logout) logout.hidden = !githubToken;
   }
