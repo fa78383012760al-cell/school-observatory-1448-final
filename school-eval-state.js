@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = 'school-eval-1448-done-v1';
   const TOKEN_KEY = 'school-eval-1448-github-token';
-  const REPO = 'fa78383012760al-cell/school-observatory-1448';
+  const REPO = 'fa78383012760al-cell/school-observatory-1448-final';
   const BRANCH = 'main';
   const REMOTE_PATH = 'data/evaluation-state.json';
   const API_BASE = `https://api.github.com/repos/${REPO}`;
