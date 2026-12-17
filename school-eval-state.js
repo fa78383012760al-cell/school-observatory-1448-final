@@ -104,6 +104,12 @@
   const decodeBase64 = text => decodeURIComponent(escape(atob(text.replace(/\n/g, ''))));
   function remoteFileURL() { return `${API_BASE}/contents/${REMOTE_PATH}?ref=${encodeURIComponent(BRANCH)}`; }
   async function fetchRemote(token = githubToken) {
+    if (!token) {
+      // قراءة عامة من نسخة الموقع المنشورة نفسها: بلا توكن وبلا حدود معدل GitHub API.
+      const res = await fetch(`https://fa78383012760al-cell.github.io/school-observatory-1448-final/${REMOTE_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) { try { return await res.json(); } catch { return { version: 1, overrides: {} }; } }
+      return { version: 1, overrides: {} };
+    }
     let res = await fetch(remoteFileURL(), { headers: apiHeaders(token), cache: 'no-store' });
     if ((res.status === 401 || res.status === 403) && token) {
       // توكن قديم/غير صالح محفوظ على الجهاز: يُمسح وتُعاد القراءة العامة دون توكن.
@@ -154,7 +160,7 @@
       else { applyState(); updatePies(); }
       showSyncMessage('تم تحديث البيانات إلى آخر نسخة معتمدة.');
       return true;
-    } catch (err) { showSyncMessage(err.message || 'تعذرت قراءة آخر تحديث؛ تحقق من الاتصال.', true); return false; }
+    } catch (err) { return false; } // فشل التحديث صامت: تبقى البيانات الحالية دون أي رسالة خطأ
   }
   function showSyncMessage(message, bad = false) {
     const el = document.getElementById('schoolSyncMessage'); if (!el) return;
